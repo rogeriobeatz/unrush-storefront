@@ -46,7 +46,7 @@ export function SiteFooter() {
    <div><Brand invert/><p>Streetwear automotivo brasileiro.<br/>Curitiba / PR. SLOW OBSESSION™</p></div>
    <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><a href="/#manifesto">Nossa história</a><a href="/#qualidade">Qualidade</a></div>
    <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><a href="/carrinho">Carrinho</a><a href="/checkout">Checkout</a></div>
-   <div><h3>COMUNIDADE</h3><a href="https://instagram.com/unrushco" target="_blank" rel="noreferrer">Instagram @unrushco</a><Link href="/loja">Loja online</Link></div>
+   <div><h3>SUPORTE</h3><a href="https://wp.unrush.com.br/contact-us/">Ajuda e dúvidas</a><a href="https://wp.unrush.com.br/contato/">Contato</a><a href="https://wp.unrush.com.br/order-tracking/">Rastrear pedido</a><a href="https://wp.unrush.com.br/refund_returns/">Trocas e devoluções</a></div><div><h3>COMUNIDADE</h3><a href="https://instagram.com/unrushco" target="_blank" rel="noreferrer">Instagram @unrushco</a><Link href="/loja">Loja online</Link></div>
   </div>
   <div className="unr-footer-bottom"><span>© {new Date().getFullYear()} UNRUSH. TODOS OS DIREITOS RESERVADOS.</span><span>STATUS NÃO COMPRA RESPEITO. PAIXÃO, SIM.</span></div>
  </div></footer>;
