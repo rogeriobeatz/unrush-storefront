@@ -31,6 +31,18 @@ Transformar a loja em uma experiência de e-commerce confiável, consistente em 
 - O componente de compra adiciona o produto ao carrinho legado do WooCommerce. Não alterar esse fluxo sem testar variações, estoque, carrinho, checkout, frete e pagamento.
 - O projeto Vercel tem deploy de produção READY associado ao repositório GitHub. Embora `unrush.com.br` apareça verificado no projeto, o DNS público resolve para IPs da Hostinger (`147.79.72.31` e `147.79.79.166`) e a resposta do domínio usa servidor `hcdn`, PHP 8.3.37 e WordPress 7.1.5. Portanto, `unrush.com.br` ainda não está servindo a aplicação Next.js. O endereço `unrush-storefront.vercel.app` serve o Next.js separadamente. Não alterar DNS antes de planejar o corte e validar checkout.
 
+## Bloqueio obrigatório antes de trocar o domínio
+
+A troca de `unrush.com.br` para Vercel **não pode ser feita agora**. O frontend Next.js ainda usa o WordPress no domínio raiz como backend:
+
+- `lib/woocommerce.ts` define `NEXT_PUBLIC_WC_URL` com fallback para `https://unrush.com.br` e consulta `/wp-json/wc/store/v1/products`.
+- `app/carrinho/page.tsx` redireciona para `https://unrush.com.br/cart-2/`.
+- `app/checkout/page.tsx` redireciona para `https://unrush.com.br/checkout-2/`.
+
+Se o DNS do domínio raiz for apontado diretamente para a Vercel, essas chamadas passarão a atingir o frontend e não o WordPress; catálogo, carrinho e checkout podem quebrar.
+
+**Pré-requisito do corte:** manter o WordPress/ WooCommerce em um host separado (por exemplo, `wp.unrush.com.br`), validar REST API/Store API, configurar `NEXT_PUBLIC_WC_URL` para esse host, atualizar os destinos de carrinho/checkout e testar cookies/sessão, frete, pagamento e retorno do pedido. O subdomínio definitivo e a estratégia de checkout ainda precisam ser aprovados. Não fazer alteração de DNS antes disso.
+
 ## Plano por fases
 
 ### Fase 0 — Segurança e controle de mudanças
@@ -107,7 +119,7 @@ Uma alteração só pode ser marcada como **Validada** quando:
 | 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado; build Next.js passou no preview; mensagem de seleção de tamanho refinada para não parecer indisponibilidade | Em execução |
 | 2026-12-02 | Remoção da exclusão fixa do produto ID 2474 | Store API confirmou Camiseta Max Verstappen em estoque e comprável; removida exclusão fixa para cumprir requisito de catálogo completo | Em execução |
 | 2026-12-02 | Investigação da navegação dos cards | 8 rotas atuais da home responderam HTTP 200; identificada semântica concorrente `role=button` dentro do Link da imagem; correção aplicada na branch, aguardando novo build e clique real | Em execução |
-| 2026-12-02 | Verificação do domínio público | `unrush.com.br` continua no Hostinger/WordPress; `unrush-storefront.vercel.app` serve Next.js. Corte de DNS permanece bloqueado até validar fluxo de compra e aprovar a migração de domínio | Bloqueado |
+| 2026-12-02 | Verificação do domínio público e dependências do backend | `unrush.com.br` continua no Hostinger/WordPress; o Next.js usa o domínio raiz como base da Store API e como destino do carrinho/checkout. Corte de DNS bloqueado até separar o backend em subdomínio e validar sessão/pagamento | Bloqueado |
 
 ## Regra de comunicação
 
