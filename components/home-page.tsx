@@ -20,7 +20,7 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
     <div className="unr-hero-copy">
      <p className="unr-eyebrow unr-hero-kicker"><span className="unr-dot"/>UNRUSH / DROP 001 / 2026</p>
      <h1 id="unr-hero-title">CARROS<br/>NUNCA<br/>FORAM <em>SÓ</em><br/>CARROS<span className="unr-period">.</span></h1>
-     <p className="unr-hero-descr">Streetwear brasileiro para quem vive a rua, a garagem e a obsessão pelos detalhes.</p>
+     <p className="unr-hero-descr">Streetwear automotivo brasileiro, criado em Curitiba para quem vive a cultura — dentro e fora da garagem.</p>
      <div className="unr-hero-ctas"><a className="unr-button" href="#drop">EXPLORAR O DROP <span className="unr-button-icon">↗</span></a><a href="#manifesto" className="unr-hero-textlink">CONHEÇA A UNRUSH <span>→</span></a></div>
      <div className="unr-hero-bottom"><span>SLOW OBSESSION™</span><span>01 / 04 — PRIMEIRO CAPÍTULO</span></div>
     </div>
@@ -29,7 +29,7 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    <div className="unr-marquee" aria-label="Slow Obsession — Garage Files — Curitiba — Community Over Status"><div className="unr-marquee-track">{Array.from({length:4},(_,i)=><span key={i}>SLOW OBSESSION™ <i>✳</i> GARAGE FILES <i>✳</i> COMMUNITY OVER STATUS <i>✳</i> CURITIBA — BR <i>✳</i> </span>)}</div></div>
    <section id="drop" className="unr-drop unr-section" aria-labelledby="unr-drop-title"><div className="unr-container">
     <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">DROP 001 — UNRUSH.</p></div>
-    {products.length?<ShopCatalog products={products} showAll/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
+    {products.length?<ShopCatalog products={products}/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
    </div></section>
    <section className="unr-manifesto" id="manifesto"><div className="unr-container unr-manifesto-grid">
     <div className="unr-manifesto-image"><img src={media.manifesto} width="819" height="1024" alt="UNRUSH — fotografia editorial da campanha, ensaio 02" loading="lazy"/><span>SLOW OBSESSION™ / ARCHIVE 002</span></div>
