@@ -41,28 +41,28 @@ A troca de `unrush.com.br` para Vercel **não pode ser feita agora**. O frontend
 
 Se o DNS do domínio raiz for apontado diretamente para a Vercel, essas chamadas passarão a atingir o frontend e não o WordPress; catálogo, carrinho e checkout podem quebrar.
 
-**Pré-requisito do corte:** manter o WordPress/ WooCommerce em um host separado (por exemplo, `wp.unrush.com.br`), validar REST API/Store API, configurar `NEXT_PUBLIC_WC_URL` para esse host, atualizar os destinos de carrinho/checkout e testar cookies/sessão, frete, pagamento e retorno do pedido. O subdomínio definitivo e a estratégia de checkout ainda precisam ser aprovados. Não fazer alteração de DNS antes disso.
+**Pré-requisito do corte:** manter o WordPress/WooCommerce em um host separado (por exemplo, `wp.unrush.com.br`), validar REST API/Store API, configurar `NEXT_PUBLIC_WC_URL` para esse host, atualizar os destinos de carrinho/checkout e testar cookies/sessão, frete, pagamento e retorno do pedido. O subdomínio definitivo e a estratégia de checkout ainda precisam ser aprovados. Não fazer alteração de DNS antes disso.
 
 ## Plano por fases
 
 ### Fase 0 — Segurança e controle de mudanças
 - [x] Criar branch isolada para recuperação.
 - [x] Registrar este plano no repositório.
-- [ ] Manter mudanças fora de `main` até revisão.
-- [ ] Gerar preview de Vercel para cada lote de alterações.
+- [x] Manter mudanças fora de `main` até revisão.
+- [x] Gerar preview de Vercel para o primeiro lote; build passou.
 
 ### Fase 1 — Home e descoberta de produtos (prioridade máxima)
-- [ ] Exibir todos os produtos elegíveis na home, sem recolhimento por botão ou limite visual artificial.
-- [ ] Confirmar com o responsável se o produto ID `2474` deve continuar oculto.
+- [x] Implementar exibição de todos os produtos elegíveis na home, sem recolhimento; build passou, falta QA visual autenticado.
+- [x] Remover a exclusão fixa do produto ID `2474`, conforme pedido de exibir todos os produtos.
 - [ ] Confirmar se a ordem manual por IDs favoritos é intencional; documentar a regra ou removê-la.
-- [ ] Tornar pelo menos três ações de navegação claras e visíveis em cada card, sem prometer adicionar ao carrinho antes da seleção de variação.
-- [ ] Garantir que a imagem, o título e as ações levem à página correta do produto.
+- [x] Implementar três CTAs visíveis em cada card, sem simular adição ao carrinho antes da seleção de variação.
+- [x] Corrigir semântica concorrente entre o controle de giro e o link da imagem; [ ] ainda testar clique real em navegador.
 - [ ] Testar slugs válidos, produto indisponível e produto inexistente.
 - [ ] Validar grid, CTAs, legibilidade e espaçamento em desktop e mobile.
 
 ### Fase 2 — Página de produto
 - [ ] Validar imagens, galeria e troca de imagens.
-- [ ] Validar seleção de tamanho e disponibilidade de cada variação.
+- [x] Exigir seleção explícita de tamanho para produtos variáveis; [ ] validar combinações e estoque por variação.
 - [ ] Validar preço e estado de estoque.
 - [ ] Garantir que a âncora de compra funcione a partir dos cards.
 - [ ] Validar botão de adicionar ao carrinho sem adicionar uma variação errada por padrão.
