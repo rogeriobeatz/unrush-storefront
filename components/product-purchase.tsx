@@ -11,7 +11,8 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
  }),[variations,sizeAttribute]);
  const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
- const unavailable=!product.is_purchasable||!product.is_in_stock||(product.type==="variable"&&!selectedVariation);
+ const blockedByStock=!product.is_purchasable||!product.is_in_stock||(product.type==="variable"&&availableSizes.length===0);
+ const needsSize=product.type==="variable"&&availableSizes.length>0&&!selectedVariation;
  const addUrl=useMemo(()=>{
   const url=new URL("https://unrush.com.br/cart-2/");
   url.searchParams.set("add-to-cart",String(product.id));
@@ -25,7 +26,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
    {availableSizes.map(size=><button type="button" key={size.id} className={"unr-size-option"+(selected===size.value?" active":"")} aria-pressed={selected===size.value} onClick={()=>setSelected(size.value)}>{size.value}</button>)}
   </div></div>}
   <div className="unr-product-actions">
-   {unavailable?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça ou variação não está liberada para compra no WooCommerce.</p></div>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
+   {blockedByStock?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça ou variação não está liberada para compra no WooCommerce.</p></div>:needsSize?<p className="unr-product-selection-hint" role="status">SELECIONE UM TAMANHO PARA LIBERAR A COMPRA.</p>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
   </div>
   <p className="unr-product-shipping-note">Frete calculado no carrinho conforme o CEP. Pagamento, estoque e pedido são processados com segurança pela estrutura WooCommerce da UNRUSH.</p>
  </div>;
