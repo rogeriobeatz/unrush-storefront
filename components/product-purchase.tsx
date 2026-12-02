@@ -9,7 +9,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
   const value=v.attributes.find(a=>a.name.toLowerCase()===(sizeAttribute?.name||"tamanho").toLowerCase())?.value||v.attributes[0]?.value||"";
   return {id:v.id,value:value.toUpperCase(),slug:value.toLowerCase()};
  }),[variations,sizeAttribute]);
- const [selected,setSelected]=useState(availableSizes[0]?.value||"");
+ const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
  const unavailable=!product.is_purchasable||!product.is_in_stock||(product.type==="variable"&&!selectedVariation);
  const addUrl=useMemo(()=>{
@@ -20,8 +20,8 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
   if(sizeAttribute?.taxonomy)url.searchParams.set("attribute_"+sizeAttribute.taxonomy,selectedVariation?.slug||"");
   return url.toString();
  },[product.id,selectedVariation,sizeAttribute]);
- return <div className="unr-purchase-panel">
-  {availableSizes.length>0&&<div><p className="unr-eyebrow">SELECIONE O TAMANHO</p><div className="unr-size-list" role="group" aria-label="Selecionar tamanho">
+ return <div className="unr-purchase-panel" id="comprar">
+  {availableSizes.length>0&&<div id="tamanhos"><p className="unr-eyebrow">SELECIONE O TAMANHO</p><div className="unr-size-list" role="group" aria-label="Selecionar tamanho">
    {availableSizes.map(size=><button type="button" key={size.id} className={"unr-size-option"+(selected===size.value?" active":"")} aria-pressed={selected===size.value} onClick={()=>setSelected(size.value)}>{size.value}</button>)}
   </div></div>}
   <div className="unr-product-actions">
