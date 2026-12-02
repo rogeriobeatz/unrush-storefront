@@ -57,18 +57,18 @@ function categoryFor(p:StoreProduct) {
  if(/orbital|chevette|uno|peugeot|nsx/.test(n))return "garagem";
  return "cultura";
 }
-export function ProductSpin({product,large=false}:{product:StoreProduct;large?:boolean}) {
+export function ProductSpin({product,large=false,interactive=true}:{product:StoreProduct;large?:boolean;interactive?:boolean}) {
  const [reversed,setReversed]=useState(false),down=useRef<{x:number;y:number}|null>(null);
  const images=product.images||[],back=images[1]||images[0],front=images[0]||images[1],two=Boolean(images[1]);
  const pointerDown=(e:PointerEvent<HTMLDivElement>)=>{if(e.button===0)down.current={x:e.clientX,y:e.clientY}};
  const pointerUp=(e:PointerEvent<HTMLDivElement>)=>{if(!down.current)return;const dx=e.clientX-down.current.x,dy=e.clientY-down.current.y;down.current=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.25)setReversed(v=>!v)};
  const keyDown=(e:KeyboardEvent<HTMLDivElement>)=>{if(two&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setReversed(v=>!v)}};
  return <div className={"unr-product-spin"+(large?" unr-product-spin--large":"")+(reversed?" is-reversed":"")}
-  role={two?"button":"img"} tabIndex={two?0:undefined} aria-label={two?"Girar camiseta "+product.name+". Arraste lateralmente ou pressione Enter.":product.name}
+  role={interactive&&two?"button":"img"} tabIndex={interactive&&two?0:undefined} aria-label={two?"Girar camiseta "+product.name+". Arraste lateralmente ou pressione Enter.":product.name}
   onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null}}
   onPointerEnter={e=>{if(e.pointerType==="mouse"&&two)setReversed(true)}}
   onPointerLeave={e=>{if(e.pointerType==="mouse"&&two)setReversed(false);down.current=null}}
-  onClick={()=>{if(two)setReversed(v=>!v)}} onKeyDown={keyDown}>
+  onClick={interactive?()=>{if(two)setReversed(v=>!v)}:undefined} onKeyDown={interactive?keyDown:undefined}>
   <span className="unr-spin-stage"><span className="unr-spin-inner">
    <span className="unr-spin-face unr-spin-face--back">{back?<img src={large?back.src:(back.thumbnail||back.src)} srcSet={back.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(back.alt||product.name)+" — costas"} loading="lazy" draggable={false}/>:<span className="unr-spin-placeholder">UNRUSH</span>}</span>
    {two&&<span className="unr-spin-face unr-spin-face--front"><img src={large?front.src:(front.thumbnail||front.src)} srcSet={front.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(front.alt||product.name)+" — frente"} loading="lazy" draggable={false}/></span>}
@@ -82,7 +82,7 @@ export function ProductCard({product,index=0}:{product:StoreProduct;index?:numbe
  const productUrl="/produto/"+product.slug;
  return <article className="unr-product-card" style={{"--idx":index} as CSSProperties}>
   <div className="unr-product-image"><span className="unr-product-corner">{String(index+1).padStart(2,"0")} / DROP 001</span>
-   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product}/></Link>
+   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product} interactive={false}/></Link>
    <Link className="unr-product-more" href={productUrl}>VER DETALHES <Icon name="diagonal" size={17}/></Link>
   </div>
   <div className="unr-product-info"><div><span className="unr-product-kind">{category==="pista"?"TRACK CULTURE":category==="garagem"?"GARAGE CULTURE":"STREET CULTURE"}</span><Link href={"/produto/"+product.slug} className="unr-product-name">{stripHtml(product.name.replace(/^Camiseta /i,""))}</Link></div><strong className="unr-product-price">{formatPrice(product)}</strong></div>
