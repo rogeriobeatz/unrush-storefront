@@ -831,3 +831,17 @@ body.unrush-react-storefront #unrush-storefront {
  #unrush-storefront .unr-pdp-intro{font-size:14px;margin-bottom:20px}
 }
 @media(prefers-reduced-motion:reduce){#unrush-storefront .unr-product-card-photo{transition:none}}
+
+
+/* CRO refinements — card hierarchy and purchase guidance */
+#unrush-storefront .unr-product-card-link{display:block}
+#unrush-storefront .unr-product-card-link .unr-product-image{aspect-ratio:4/5;background:#e5e1d9}
+#unrush-storefront .unr-product-card-link .unr-product-info{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0 0}
+#unrush-storefront .unr-product-card-link .unr-product-name{font:700 clamp(16px,1.35vw,21px)/1.12 'Barlow',sans-serif;letter-spacing:-.015em}
+#unrush-storefront .unr-product-card-link .unr-product-price{margin:0;font:700 16px/1.2 'DM Sans',sans-serif;white-space:nowrap}
+#unrush-storefront .unr-product-card-link:hover .unr-product-name{color:var(--unr-red)}
+#unrush-storefront .unr-select-size-cta{width:100%;margin-top:8px}
+@media(max-width:680px){
+ #unrush-storefront .unr-product-card-link .unr-product-info{display:block}
+ #unrush-storefront .unr-product-card-link .unr-product-price{display:block;margin-top:7px}
+}
