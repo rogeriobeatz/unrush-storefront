@@ -103,8 +103,8 @@ Uma alteração só pode ser marcada como **Validada** quando:
 | Data | Alteração | Evidência | Estado |
 |---|---|---|---|
 | 2026-12-02 | Auditoria inicial do storefront e criação deste plano | Código de `main`, configuração do projeto Vercel e histórico de deploy | Concluído |
-| 2026-12-02 | Correção da exibição integral do catálogo na home | Aguardando implementação e preview | Pendente |
-| 2026-12-02 | Correção/validação de CTAs e navegação dos cards | Aguardando implementação e teste de navegador | Pendente |
+| 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado em branch; aguarda build e preview | Em execução |
+| 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado em branch; navegação ainda precisa ser testada em navegador | Em execução |
 
 ## Regra de comunicação
 
