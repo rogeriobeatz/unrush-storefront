@@ -845,3 +845,17 @@ body.unrush-react-storefront #unrush-storefront {
  #unrush-storefront .unr-product-card-link .unr-product-info{display:block}
  #unrush-storefront .unr-product-card-link .unr-product-price{display:block;margin-top:7px}
 }
+
+
+#unrush-storefront .unr-size-guide{margin:-10px 0 22px;font:500 11px/1.5 'DM Sans',sans-serif}
+#unrush-storefront .unr-size-guide summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:inherit;letter-spacing:.04em}
+#unrush-storefront .unr-size-guide-content{margin-top:14px;padding:14px;border:1px solid #d7d3ca;background:#f7f5f0;color:#242522}
+#unrush-storefront .unr-size-guide-content>p{margin:0 0 10px;font:400 11px/1.5 'DM Sans',sans-serif;color:#65665f}
+#unrush-storefront .unr-size-guide-table-wrap{overflow-x:auto}
+#unrush-storefront .unr-size-guide table{width:100%;border-collapse:collapse;text-align:center;font:400 11px/1.4 'DM Sans',sans-serif}
+#unrush-storefront .unr-size-guide th,#unrush-storefront .unr-size-guide td{padding:8px 5px;border-bottom:1px solid #dedbd3;white-space:nowrap}
+#unrush-storefront .unr-size-guide thead th{font-weight:700;color:#77776f}
+#unrush-storefront .unr-size-guide tbody th{font-weight:700}
+#unrush-storefront .unr-size-guide .unr-size-guide-pending{margin-top:10px;color:#7c4b24}
+#unrush-storefront .unr-size-guide .unr-size-guide-footnote{margin:9px 0 0}
+#unrush-storefront .unr-pdp-info .unr-size-guide-content{background:#f7f5f0;color:#242522}
