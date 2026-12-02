@@ -11,7 +11,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
  }),[variations,sizeAttribute]);
  const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
- const blockedByStock=!product.is_purchasable||!product.is_in_stock||(product.type==="variable"&&availableSizes.length===0);
+ const blockedByStock=!product.is_purchasable;
  const needsSize=product.type==="variable"&&availableSizes.length>0&&!selectedVariation;
  const addUrl=useMemo(()=>{
   const url=new URL("https://wp.unrush.com.br/cart/");
@@ -26,8 +26,8 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
    {availableSizes.map(size=><button type="button" key={size.id} className={"unr-size-option"+(selected===size.value?" active":"")} aria-pressed={selected===size.value} onClick={()=>setSelected(size.value)}>{size.value}</button>)}
   </div></div>}
   <div className="unr-product-actions">
-   {blockedByStock?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça ou variação não está liberada para compra no WooCommerce.</p></div>:needsSize?<a className="unr-button unr-add-to-cart unr-select-size-cta" href="#tamanhos">ESCOLHA UM TAMANHO <span>↓</span></a>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
+   {blockedByStock?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça não está configurada como comprável no WooCommerce.</p></div>:needsSize?<a className="unr-button unr-add-to-cart unr-select-size-cta" href="#tamanhos">ESCOLHA UM TAMANHO <span>↓</span></a>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
   </div>
-  <p className="unr-product-shipping-note">Frete calculado no carrinho conforme o CEP. Pagamento, estoque e pedido são processados com segurança pela estrutura WooCommerce da UNRUSH.</p>
+  <p className="unr-product-shipping-note">Produzida sob demanda. Frete calculado no carrinho conforme o CEP. Seu pedido é processado com segurança pela UNRUSH.</p>
  </div>;
 }
