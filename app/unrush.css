@@ -775,3 +775,15 @@ body.unrush-react-storefront #unrush-storefront {
  #unrush-storefront .unr-pdp-related-head{align-items:start;flex-direction:column}
  #unrush-storefront .unr-pdp-end h2{font-size:clamp(66px,16vw,100px)}
 }
+
+
+/* Recovery pass 2026-12-02 — visible product-card actions and anchor targets */
+#unrush-storefront .unr-product-ctas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:14px}
+#unrush-storefront .unr-product-cta{min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 7px;border:1px solid #bfbab1;color:#222;background:transparent;text-align:center;font:600 10px/1.15 'Barlow',sans-serif;letter-spacing:.055em;transition:background .2s,color .2s,border-color .2s}
+#unrush-storefront .unr-product-cta:hover,#unrush-storefront .unr-product-cta:focus-visible{background:#161715;color:#fff;border-color:#161715}
+#unrush-storefront .unr-product-cta-primary{background:#d32c35;border-color:#d32c35;color:#fff}
+#unrush-storefront .unr-product-cta-primary:hover,#unrush-storefront .unr-product-cta-primary:focus-visible{background:#161715;border-color:#161715;color:#fff}
+#unrush-storefront #tamanhos,#unrush-storefront #comprar{scroll-margin-top:110px}
+@media(max-width:680px){#unrush-storefront .unr-product-ctas{grid-template-columns:1fr;gap:6px;margin-top:12px}#unrush-storefront .unr-product-cta{min-height:40px;font-size:11px}}
+
+#unrush-storefront .unr-product-selection-hint{margin:0;padding:13px 15px;border:1px solid #77736b;color:#bdb8ad;font:600 11px/1.5 'DM Sans',sans-serif;letter-spacing:.08em}

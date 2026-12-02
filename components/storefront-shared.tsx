@@ -57,18 +57,18 @@ function categoryFor(p:StoreProduct) {
  if(/orbital|chevette|uno|peugeot|nsx/.test(n))return "garagem";
  return "cultura";
 }
-export function ProductSpin({product,large=false}:{product:StoreProduct;large?:boolean}) {
- const [reversed,setReversed]=useState(false),down=useRef<{x:number;y:number}|null>(null);
+export function ProductSpin({product,large=false,interactive=true}:{product:StoreProduct;large?:boolean;interactive?:boolean}) {
+ const [reversed,setReversed]=useState(false),down=useRef<{x:number;y:number}|null>(null),dragged=useRef(false);
  const images=product.images||[],back=images[1]||images[0],front=images[0]||images[1],two=Boolean(images[1]);
- const pointerDown=(e:PointerEvent<HTMLDivElement>)=>{if(e.button===0)down.current={x:e.clientX,y:e.clientY}};
- const pointerUp=(e:PointerEvent<HTMLDivElement>)=>{if(!down.current)return;const dx=e.clientX-down.current.x,dy=e.clientY-down.current.y;down.current=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.25)setReversed(v=>!v)};
+ const pointerDown=(e:PointerEvent<HTMLDivElement>)=>{if(e.button===0){down.current={x:e.clientX,y:e.clientY};dragged.current=false}};
+ const pointerUp=(e:PointerEvent<HTMLDivElement>)=>{if(!down.current)return;const dx=e.clientX-down.current.x,dy=e.clientY-down.current.y;down.current=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.25){dragged.current=true;setReversed(v=>!v)}};
  const keyDown=(e:KeyboardEvent<HTMLDivElement>)=>{if(two&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setReversed(v=>!v)}};
  return <div className={"unr-product-spin"+(large?" unr-product-spin--large":"")+(reversed?" is-reversed":"")}
-  role={two?"button":"img"} tabIndex={two?0:undefined} aria-label={two?"Girar camiseta "+product.name+". Arraste lateralmente ou pressione Enter.":product.name}
-  onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null}}
+  role={interactive&&two?"button":"img"} tabIndex={interactive&&two?0:undefined} aria-label={two?"Girar camiseta "+product.name+". Arraste lateralmente ou pressione Enter.":product.name}
+  onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;dragged.current=false}}
   onPointerEnter={e=>{if(e.pointerType==="mouse"&&two)setReversed(true)}}
   onPointerLeave={e=>{if(e.pointerType==="mouse"&&two)setReversed(false);down.current=null}}
-  onClick={()=>{if(two)setReversed(v=>!v)}} onKeyDown={keyDown}>
+  onClick={interactive?e=>{if(dragged.current){dragged.current=false;return}if(two)setReversed(v=>!v)}:e=>{if(dragged.current){e.preventDefault();e.stopPropagation();dragged.current=false}}} onKeyDown={interactive?keyDown:undefined}>
   <span className="unr-spin-stage"><span className="unr-spin-inner">
    <span className="unr-spin-face unr-spin-face--back">{back?<img src={large?back.src:(back.thumbnail||back.src)} srcSet={back.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(back.alt||product.name)+" — costas"} loading="lazy" draggable={false}/>:<span className="unr-spin-placeholder">UNRUSH</span>}</span>
    {two&&<span className="unr-spin-face unr-spin-face--front"><img src={large?front.src:(front.thumbnail||front.src)} srcSet={front.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(front.alt||product.name)+" — frente"} loading="lazy" draggable={false}/></span>}
@@ -79,26 +79,32 @@ export function ProductSpin({product,large=false}:{product:StoreProduct;large?:b
 }
 export function ProductCard({product,index=0}:{product:StoreProduct;index?:number}) {
  const category=categoryFor(product);
+ const productUrl="/produto/"+product.slug;
  return <article className="unr-product-card" style={{"--idx":index} as CSSProperties}>
   <div className="unr-product-image"><span className="unr-product-corner">{String(index+1).padStart(2,"0")} / DROP 001</span>
-   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product}/></Link>
-   <Link className="unr-product-more" href={"/produto/"+product.slug}>VER DETALHES <Icon name="diagonal" size={17}/></Link>
+   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product} interactive={false}/></Link>
+   <Link className="unr-product-more" href={productUrl}>VER DETALHES <Icon name="diagonal" size={17}/></Link>
   </div>
   <div className="unr-product-info"><div><span className="unr-product-kind">{category==="pista"?"TRACK CULTURE":category==="garagem"?"GARAGE CULTURE":"STREET CULTURE"}</span><Link href={"/produto/"+product.slug} className="unr-product-name">{stripHtml(product.name.replace(/^Camiseta /i,""))}</Link></div><strong className="unr-product-price">{formatPrice(product)}</strong></div>
-  <Link className="unr-product-quick" href={"/produto/"+product.slug}>VER CAMISETA <Icon name="diagonal" size={17}/></Link>
+  <div className="unr-product-ctas" aria-label={"Ações para "+stripHtml(product.name)}>
+   <Link className="unr-product-cta" href={productUrl}>VER DETALHES <Icon name="diagonal" size={15}/></Link>
+   <Link className="unr-product-cta" href={productUrl+"#tamanhos"}>VER TAMANHOS <Icon name="arrow" size={15}/></Link>
+   <Link className="unr-product-cta unr-product-cta-primary" href={productUrl+"#comprar"}>IR PARA COMPRA <Icon name="diagonal" size={15}/></Link>
+  </div>
  </article>;
 }
 export function ProductGrid({products}:{products:StoreProduct[]}) {
  return <div className="unr-products-grid">{products.map((p,i)=><ProductCard key={p.id} product={p} index={i}/>)}</div>;
 }
-export function ShopCatalog({products,initialQuery=""}:{products:StoreProduct[];initialQuery?:string}) {
+export function ShopCatalog({products,initialQuery="",showAll=false}:{products:StoreProduct[];initialQuery?:string;showAll?:boolean}) {
  const [category,setCategory]=useState("todos"),[limit,setLimit]=useState(8),[term,setTerm]=useState(initialQuery);
  const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const filtered=products.filter(p=>(category==="todos"||categoryFor(p)===category)&&normalize(stripHtml(p.name)).includes(normalize(term)));
+ const visibleProducts=showAll?filtered:filtered.slice(0,limit);
  return <><div className="unr-filter-bar"><div className="unr-filter-chips" role="group" aria-label="Filtrar por inspiração">
   {([["todos","TODAS AS PEÇAS"],["garagem","GARAGEM"],["pista","PISTA"],["cultura","CULTURA DE RUA"]] as const).map(c=><button key={c[0]} type="button" className={"unr-chip"+(category===c[0]?" active":"")} onClick={()=>{setCategory(c[0]);setLimit(8)}} aria-pressed={category===c[0]}>{c[1]}</button>)}
  </div><span className="unr-resultcount">{String(filtered.length).padStart(2,"0")} PEÇAS</span></div>
  <div className="unr-searchbar unr-catalog-search"><Icon name="search" size={18}/><input type="search" placeholder="BUSCAR ESTAMPA, CARRO OU CULTURA..." value={term} onChange={e=>setTerm(e.target.value)}/></div>
- {filtered.length?<><div className="unr-products-grid">{filtered.slice(0,limit).map((p,i)=><ProductCard key={p.id} product={p} index={i}/>)}</div><div className="unr-shop-actions">{filtered.length>limit?<button className="unr-button unr-button-dark" onClick={()=>setLimit(v=>v+8)}>VER MAIS PEÇAS <Icon name="plus" size={18}/></button>:<span className="unr-resultcount">FIM DO DROP — {filtered.length} PEÇAS</span>}</div></>:<div className="unr-state"><strong>NENHUMA PEÇA ENCONTRADA</strong><p>Tente outra busca ou explore todas as estampas.</p><button onClick={()=>{setTerm("");setCategory("todos")}}>LIMPAR FILTROS</button></div>}
+ {filtered.length?<><div className="unr-products-grid">{visibleProducts.map((p,i)=><ProductCard key={p.id} product={p} index={i}/>)}</div>{!showAll&&<div className="unr-shop-actions">{filtered.length>limit?<button className="unr-button unr-button-dark" onClick={()=>setLimit(v=>v+8)}>VER MAIS PEÇAS <Icon name="plus" size={18}/></button>:<span className="unr-resultcount">FIM DO DROP — {filtered.length} PEÇAS</span>}</div>}</>:<div className="unr-state"><strong>NENHUMA PEÇA ENCONTRADA</strong><p>Tente outra busca ou explore todas as estampas.</p><button onClick={()=>{setTerm("");setCategory("todos")}}>LIMPAR FILTROS</button></div>}
  </>;
 }
