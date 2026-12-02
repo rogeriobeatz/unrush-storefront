@@ -28,8 +28,7 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    </div></section>
    <div className="unr-marquee" aria-label="Slow Obsession — Garage Files — Curitiba — Community Over Status"><div className="unr-marquee-track">{Array.from({length:4},(_,i)=><span key={i}>SLOW OBSESSION™ <i>✳</i> GARAGE FILES <i>✳</i> COMMUNITY OVER STATUS <i>✳</i> CURITIBA — BR <i>✳</i> </span>)}</div></div>
    <section id="drop" className="unr-drop unr-section" aria-labelledby="unr-drop-title"><div className="unr-container">
-    <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">Conheça as estampas por todos os ângulos. Deslize para girar, toque para explorar.</p></div>
-    <div className="unr-shop-instructions"><span>↔ DESLIZE NA FOTO PARA GIRAR A CAMISETA</span><span>COSTAS EM DESTAQUE · VISTA FRONTAL NO VERSO</span></div>
+    <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">DROP 001 — UNRUSH.</p></div>
     {products.length?<ShopCatalog products={products} showAll/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
    </div></section>
    <section className="unr-manifesto" id="manifesto"><div className="unr-container unr-manifesto-grid">
