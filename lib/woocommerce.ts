@@ -10,7 +10,7 @@ export type StoreProduct = {
   add_to_cart?:{url:string;text:string};
   categories:{id:number;name:string;slug:string}[];
 };
-const baseUrl=(process.env.NEXT_PUBLIC_WC_URL||"https://unrush.com.br").replace(/\/$/,"");
+const baseUrl=(process.env.NEXT_PUBLIC_WC_URL||"https://wp.unrush.com.br").replace(/\/$/,"");
 const favorites=["2558","2475","2480","2477","2478","2476","2479","23"];
 function rankProducts(products:StoreProduct[]) {
   return [...products].sort((a,b)=>{
