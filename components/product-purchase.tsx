@@ -26,7 +26,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
    {availableSizes.map(size=><button type="button" key={size.id} className={"unr-size-option"+(selected===size.value?" active":"")} aria-pressed={selected===size.value} onClick={()=>setSelected(size.value)}>{size.value}</button>)}
   </div></div>}
   <div className="unr-product-actions">
-   {blockedByStock?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça não está configurada como comprável no WooCommerce.</p></div>:needsSize?<a className="unr-button unr-add-to-cart unr-select-size-cta" href="#tamanhos">ESCOLHA UM TAMANHO <span>↓</span></a>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
+   {cannotPurchase?<div className="unr-state"><strong>INDISPONÍVEL NO MOMENTO</strong><p>Esta peça não está configurada como comprável no WooCommerce.</p></div>:needsSize?<a className="unr-button unr-add-to-cart unr-select-size-cta" href="#tamanhos">ESCOLHA UM TAMANHO <span>↓</span></a>:<a className="unr-button unr-add-to-cart" href={addUrl}>ADICIONAR AO CARRINHO <span>↗</span></a>}
   </div>
   <p className="unr-product-shipping-note">Produzida sob demanda. Frete calculado no carrinho conforme o CEP. Seu pedido é processado com segurança pela UNRUSH.</p>
  </div>;
