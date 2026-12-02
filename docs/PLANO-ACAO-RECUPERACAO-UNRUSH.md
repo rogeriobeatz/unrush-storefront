@@ -104,7 +104,7 @@ Uma alteração só pode ser marcada como **Validada** quando:
 |---|---|---|---|
 | 2026-12-02 | Auditoria inicial do storefront e criação deste plano | Código de `main`, configuração do projeto Vercel e histórico de deploy | Concluído |
 | 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado em branch; aguarda build e preview | Em execução |
-| 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado em branch; navegação ainda precisa ser testada em navegador | Em execução |
+| 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado em branch; primeiro preview revelou erro de sintaxe JSX, corrigido em commit separado; novo build pendente | Em execução |
 
 ## Regra de comunicação
 
