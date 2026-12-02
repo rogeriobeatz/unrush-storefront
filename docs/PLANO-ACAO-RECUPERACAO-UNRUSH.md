@@ -118,7 +118,7 @@ Uma alteração só pode ser marcada como **Validada** quando:
 | 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado; build Next.js passou no preview; falta inspeção visual autenticada | Em execução |
 | 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado; build Next.js passou no preview; mensagem de seleção de tamanho refinada para não parecer indisponibilidade | Em execução |
 | 2026-12-02 | Remoção da exclusão fixa do produto ID 2474 | Store API confirmou Camiseta Max Verstappen em estoque e comprável; removida exclusão fixa para cumprir requisito de catálogo completo | Em execução |
-| 2026-12-02 | Investigação da navegação dos cards | 8 rotas atuais da home responderam HTTP 200; identificada semântica concorrente `role=button` dentro do Link da imagem; correção aplicada na branch, aguardando novo build e clique real | Em execução |
+| 2026-12-02 | Investigação da navegação dos cards | 8 rotas atuais da home responderam HTTP 200; removida semântica concorrente `role=button` do Link da imagem e adicionado bloqueio de navegação acidental após arrastar; build Next.js do commit `3e28695` passou. Clique real em navegador ainda pendente por proteção SSO | Em execução |
 | 2026-12-02 | Verificação do domínio público e dependências do backend | `unrush.com.br` continua no Hostinger/WordPress; o Next.js usa o domínio raiz como base da Store API e como destino do carrinho/checkout. Corte de DNS bloqueado até separar o backend em subdomínio e validar sessão/pagamento | Bloqueado |
 
 ## Regra de comunicação
