@@ -26,7 +26,7 @@ Transformar a loja em uma experiência de e-commerce confiável, consistente em 
 - O CSS usa quatro colunas em telas maiores. Em telas pequenas, a área de "Ver detalhes" sobre a foto é ocultada; o CTA inferior permanece como a principal ação visível do card.
 - O card possui links para `/produto/[slug]`, e a rota `app/produto/[slug]/page.tsx` existe. A causa exata do relato de clique sem navegação ainda precisa de teste de navegador; não presumir que está resolvida apenas por encontrar o Link no código.
 - `getProducts()` consulta a WooCommerce Store API diretamente, com cache/revalidação de 60 segundos. Essa consulta não passa pelo WPVibe.
-- A consulta atual usa `per_page=50`, exclui explicitamente o produto ID `2474` e aplica ordenação manual por IDs favoritos. Confirmar se esses filtros são regras intencionais antes de removê-los.
+- A consulta atual usa `per_page=50` e aplica ordenação manual por IDs favoritos. A API pública retornou 9 produtos; o ID `2474` é a Camiseta Max Verstappen, publicável e em estoque, mas estava sendo excluída por uma lista fixa. Como o requisito é exibir todos os produtos, a exclusão foi removida nesta branch.
 - `/carrinho` e `/checkout` redirecionam para rotas antigas do WordPress (`/cart-2/` e `/checkout-2/`). O fluxo comercial ainda depende do WooCommerce/WordPress.
 - O componente de compra adiciona o produto ao carrinho legado do WooCommerce. Não alterar esse fluxo sem testar variações, estoque, carrinho, checkout, frete e pagamento.
 - O projeto Vercel tem deploy de produção READY associado ao repositório GitHub. O domínio `unrush.com.br` aparece verificado no projeto.
@@ -103,8 +103,9 @@ Uma alteração só pode ser marcada como **Validada** quando:
 | Data | Alteração | Evidência | Estado |
 |---|---|---|---|
 | 2026-12-02 | Auditoria inicial do storefront e criação deste plano | Código de `main`, configuração do projeto Vercel e histórico de deploy | Concluído |
-| 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado em branch; aguarda build e preview | Em execução |
-| 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado em branch; primeiro preview revelou erro de sintaxe JSX, corrigido em commit separado; novo build pendente | Em execução |
+| 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado; build Next.js passou no preview; falta inspeção visual autenticada | Em execução |
+| 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado; build Next.js passou no preview; mensagem de seleção de tamanho refinada para não parecer indisponibilidade | Em execução |
+| 2026-12-02 | Remoção da exclusão fixa do produto ID 2474 | Store API confirmou Camiseta Max Verstappen em estoque e comprável; removida exclusão fixa para cumprir requisito de catálogo completo | Em execução |
 
 ## Regra de comunicação
 
