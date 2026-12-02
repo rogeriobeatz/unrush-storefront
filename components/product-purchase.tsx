@@ -14,7 +14,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
  const blockedByStock=!product.is_purchasable||!product.is_in_stock||(product.type==="variable"&&availableSizes.length===0);
  const needsSize=product.type==="variable"&&availableSizes.length>0&&!selectedVariation;
  const addUrl=useMemo(()=>{
-  const url=new URL("https://unrush.com.br/cart-2/");
+  const url=new URL("https://wp.unrush.com.br/cart/");
   url.searchParams.set("add-to-cart",String(product.id));
   url.searchParams.set("variation_id",String(selectedVariation?.id||""));
   url.searchParams.set("quantity","1");

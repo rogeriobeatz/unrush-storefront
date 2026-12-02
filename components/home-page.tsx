@@ -2,14 +2,14 @@ import type {StoreProduct} from "@/lib/woocommerce";
 import {SiteHeader,SiteFooter,ShopCatalog} from "@/components/storefront-shared";
 
 const media={
- hero:{src:"https://unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-819x1024.png",srcSet:"https://unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-768x960.png 768w, https://unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-819x1024.png 819w"},
- manifesto:"https://unrush.com.br/wp-content/uploads/2023/09/0a610f0d-5ba5-4973-9cb7-0db4d88284d2-819x1024.png",
+ hero:{src:"https://wp.unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-819x1024.png",srcSet:"https://wp.unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-768x960.png 768w, https://wp.unrush.com.br/wp-content/uploads/2023/09/9a875e90-af5e-43e7-ab29-0f1cc72a945a-819x1024.png 819w"},
+ manifesto:"https://wp.unrush.com.br/wp-content/uploads/2023/09/0a610f0d-5ba5-4973-9cb7-0db4d88284d2-819x1024.png",
  garage:[
-  ["https://unrush.com.br/wp-content/uploads/2023/09/6891f3f4-067d-4d41-911d-34e4cf9fb30b-1024x1024.png","01","O UNIVERSO UNRUSH"],
-  ["https://unrush.com.br/wp-content/uploads/2023/09/dc3edaf7-dd10-4d06-8bc7-e43e29fb71c0-768x960.png","02","GARAGE FILES"],
-  ["https://unrush.com.br/wp-content/uploads/2023/09/ce1e910c-bd36-4832-9ba2-b18346481e93-768x960.png","03","SLOW OBSESSION"]
+  ["https://wp.unrush.com.br/wp-content/uploads/2023/09/6891f3f4-067d-4d41-911d-34e4cf9fb30b-1024x1024.png","01","O UNIVERSO UNRUSH"],
+  ["https://wp.unrush.com.br/wp-content/uploads/2023/09/dc3edaf7-dd10-4d06-8bc7-e43e29fb71c0-768x960.png","02","GARAGE FILES"],
+  ["https://wp.unrush.com.br/wp-content/uploads/2023/09/ce1e910c-bd36-4832-9ba2-b18346481e93-768x960.png","03","SLOW OBSESSION"]
  ],
- closing:"https://unrush.com.br/wp-content/uploads/2026/09/ChatGPT-Image-23-de-set.-de-2026-11_16_49-768x960.png"
+ closing:"https://wp.unrush.com.br/wp-content/uploads/2026/09/ChatGPT-Image-23-de-set.-de-2026-11_16_49-768x960.png"
 };
 
 export default function HomePage({products}:{products:StoreProduct[]}) {
@@ -30,7 +30,7 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    <section id="drop" className="unr-drop unr-section" aria-labelledby="unr-drop-title"><div className="unr-container">
     <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">Conheça as estampas por todos os ângulos. Deslize para girar, toque para explorar.</p></div>
     <div className="unr-shop-instructions"><span>↔ DESLIZE NA FOTO PARA GIRAR A CAMISETA</span><span>COSTAS EM DESTAQUE · VISTA FRONTAL NO VERSO</span></div>
-    {products.length?<ShopCatalog products={products} showAll/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://unrush.com.br/shop/">ACESSAR LOJA</a></div>}
+    {products.length?<ShopCatalog products={products} showAll/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
    </div></section>
    <section className="unr-manifesto" id="manifesto"><div className="unr-container unr-manifesto-grid">
     <div className="unr-manifesto-image"><img src={media.manifesto} width="819" height="1024" alt="UNRUSH — fotografia editorial da campanha, ensaio 02" loading="lazy"/><span>SLOW OBSESSION™ / ARCHIVE 002</span></div>
@@ -50,6 +50,6 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    <section className="unr-finale"><div className="unr-container unr-finale-content"><p className="unr-eyebrow">06 / A GARAGEM ESTÁ ABERTA</p><h2>ENTRE NA<br/>GARAGEM<span>.</span></h2><p>A cultura não para na garagem. Ela vai com você.</p><a className="unr-button" href="/loja">VER O DROP COMPLETO <span>↗</span></a></div><div className="unr-finale-photo" aria-hidden="true"><img src={media.closing} width="768" height="960" alt="" loading="lazy"/></div></section>
   </main>
   <SiteFooter/>
-  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><a href="/" aria-label="Início">⌂<span>INÍCIO</span></a><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://unrush.com.br/cart-2/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://unrush.com.br/my-account-2/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
+  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><a href="/" aria-label="Início">⌂<span>INÍCIO</span></a><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://wp.unrush.com.br/cart/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://wp.unrush.com.br/my-account/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
  </div>;
 }

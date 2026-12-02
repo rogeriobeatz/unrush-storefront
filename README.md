@@ -13,7 +13,7 @@ Headless Next.js storefront for UNRUSH — Slow Obsession™.
 ## Local development
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `NEXT_PUBLIC_WC_URL=https://unrush.com.br`.
+2. Set `NEXT_PUBLIC_WC_URL=https://wp.unrush.com.br`.
 3. Run `npm install` and `npm run dev`.
 
 ## Safety

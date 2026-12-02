@@ -18,7 +18,7 @@ export function Icon({name,size=20}:{name:string;size?:number}) {
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.arrow}</svg>;
 }
 export function Brand({invert=false}:{invert?:boolean}) {
- return <Link className={"unr-brand"+(invert?" unr-brand-light":"")} href="/" aria-label="UNRUSH — início"><img className="unr-brand-image" src="https://unrush.com.br/wp-content/uploads/2026/09/Logotipo-oficial.png" alt="UNRUSH — logotipo oficial" width="886" height="150"/></Link>;
+ return <Link className={"unr-brand"+(invert?" unr-brand-light":"")} href="/" aria-label="UNRUSH — início"><img className="unr-brand-image" src="https://wp.unrush.com.br/wp-content/uploads/2026/09/Logotipo-oficial.png" alt="UNRUSH — logotipo oficial" width="886" height="150"/></Link>;
 }
 export function SiteHeader() {
  const [searchOpen,setSearchOpen]=useState(false),[menuOpen,setMenuOpen]=useState(false),[term,setTerm]=useState("");
@@ -45,7 +45,7 @@ export function SiteFooter() {
   <div className="unr-footer-top">
    <div><Brand invert/><p>Streetwear automotivo brasileiro.<br/>Curitiba / PR. SLOW OBSESSION™</p></div>
    <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><a href="/#manifesto">Nossa história</a><a href="/#qualidade">Qualidade</a></div>
-   <div><h3>SUA CONTA</h3><a href="https://unrush.com.br/my-account-2/">Minha conta</a><a href="/carrinho">Carrinho</a><a href="/checkout">Checkout</a></div>
+   <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><a href="/carrinho">Carrinho</a><a href="/checkout">Checkout</a></div>
    <div><h3>COMUNIDADE</h3><a href="https://instagram.com/unrushco" target="_blank" rel="noreferrer">Instagram @unrushco</a><Link href="/loja">Loja online</Link></div>
   </div>
   <div className="unr-footer-bottom"><span>© {new Date().getFullYear()} UNRUSH. TODOS OS DIREITOS RESERVADOS.</span><span>STATUS NÃO COMPRA RESPEITO. PAIXÃO, SIM.</span></div>
