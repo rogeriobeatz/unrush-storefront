@@ -7,7 +7,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
  const variations=product.variations||[];
  const availableSizes=useMemo(()=>variations.map(v=>{
   const value=v.attributes.find(a=>a.name.toLowerCase()===(sizeAttribute?.name||"tamanho").toLowerCase())?.value||v.attributes[0]?.value||"";
-  return {id:v.id,value:value.toUpperCase(),slug:value.toLowerCase()};
+  return {id:v.id,value:value.toUpperCase(),rawValue:value};
  }),[variations,sizeAttribute]);
  const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
@@ -18,7 +18,11 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
   url.searchParams.set("add-to-cart",String(product.id));
   url.searchParams.set("variation_id",String(selectedVariation?.id||""));
   url.searchParams.set("quantity","1");
-  if(sizeAttribute?.taxonomy)url.searchParams.set("attribute_"+sizeAttribute.taxonomy,selectedVariation?.slug||"");
+  if(sizeAttribute){
+   const attributeKey=sizeAttribute.taxonomy||sizeAttribute.name.toLowerCase().trim().replace(/\\s+/g,"-");
+   const attributeValue=sizeAttribute.taxonomy?selectedVariation?.rawValue.toLowerCase():selectedVariation?.rawValue;
+   url.searchParams.set("attribute_"+attributeKey,attributeValue||"");
+  }
   return url.toString();
  },[product.id,selectedVariation,sizeAttribute]);
  return <div className="unr-purchase-panel" id="comprar">
