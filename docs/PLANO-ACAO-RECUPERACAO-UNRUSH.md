@@ -24,12 +24,12 @@ Transformar a loja em uma experiência de e-commerce confiável, consistente em 
 - A home chama `getProducts()` em `app/page.tsx` e entrega os produtos ao componente `HomePage`.
 - `ShopCatalog` em `components/storefront-shared.tsx` inicia com `limit = 8` e renderiza `filtered.slice(0, limit)`. O restante depende do botão "Ver mais peças". Isso contradiz o requisito de mostrar o catálogo completo na home.
 - O CSS usa quatro colunas em telas maiores. Em telas pequenas, a área de "Ver detalhes" sobre a foto é ocultada; o CTA inferior permanece como a principal ação visível do card.
-- O card possui links para `/produto/[slug]`, e a rota `app/produto/[slug]/page.tsx` existe. A causa exata do relato de clique sem navegação ainda precisa de teste de navegador; não presumir que está resolvida apenas por encontrar o Link no código.
+- A aplicação pública `unrush-storefront.vercel.app` está servindo o build Next.js. Na auditoria HTTP, a home retornou 8 cards (4 colunas no desktop); o ID `2474` estava excluído. As 8 rotas de produto presentes na home responderam HTTP 200. O card de imagem, porém, aninhava um elemento com `role=button` dentro de um `Link`, criando semântica interativa concorrente. A branch remove essa concorrência apenas no card: a imagem continua permitindo arrastar para girar, enquanto o Link controla a navegação. A validação por clique real no navegador ainda é necessária.
 - `getProducts()` consulta a WooCommerce Store API diretamente, com cache/revalidação de 60 segundos. Essa consulta não passa pelo WPVibe.
 - A consulta atual usa `per_page=50` e aplica ordenação manual por IDs favoritos. A API pública retornou 9 produtos; o ID `2474` é a Camiseta Max Verstappen, publicável e em estoque, mas estava sendo excluída por uma lista fixa. Como o requisito é exibir todos os produtos, a exclusão foi removida nesta branch.
 - `/carrinho` e `/checkout` redirecionam para rotas antigas do WordPress (`/cart-2/` e `/checkout-2/`). O fluxo comercial ainda depende do WooCommerce/WordPress.
 - O componente de compra adiciona o produto ao carrinho legado do WooCommerce. Não alterar esse fluxo sem testar variações, estoque, carrinho, checkout, frete e pagamento.
-- O projeto Vercel tem deploy de produção READY associado ao repositório GitHub. O domínio `unrush.com.br` aparece verificado no projeto.
+- O projeto Vercel tem deploy de produção READY associado ao repositório GitHub. Embora `unrush.com.br` apareça verificado no projeto, o DNS público resolve para IPs da Hostinger (`147.79.72.31` e `147.79.79.166`) e a resposta do domínio usa servidor `hcdn`, PHP 8.3.37 e WordPress 7.1.5. Portanto, `unrush.com.br` ainda não está servindo a aplicação Next.js. O endereço `unrush-storefront.vercel.app` serve o Next.js separadamente. Não alterar DNS antes de planejar o corte e validar checkout.
 
 ## Plano por fases
 
@@ -106,6 +106,8 @@ Uma alteração só pode ser marcada como **Validada** quando:
 | 2026-12-02 | Home passa a renderizar todos os produtos filtrados, sem botão "Ver mais" | Código atualizado; build Next.js passou no preview; falta inspeção visual autenticada | Em execução |
 | 2026-12-02 | Cards passam a exibir três CTAs e links de âncora para tamanhos/compra; variação exige seleção explícita | Código atualizado; build Next.js passou no preview; mensagem de seleção de tamanho refinada para não parecer indisponibilidade | Em execução |
 | 2026-12-02 | Remoção da exclusão fixa do produto ID 2474 | Store API confirmou Camiseta Max Verstappen em estoque e comprável; removida exclusão fixa para cumprir requisito de catálogo completo | Em execução |
+| 2026-12-02 | Investigação da navegação dos cards | 8 rotas atuais da home responderam HTTP 200; identificada semântica concorrente `role=button` dentro do Link da imagem; correção aplicada na branch, aguardando novo build e clique real | Em execução |
+| 2026-12-02 | Verificação do domínio público | `unrush.com.br` continua no Hostinger/WordPress; `unrush-storefront.vercel.app` serve Next.js. Corte de DNS permanece bloqueado até validar fluxo de compra e aprovar a migração de domínio | Bloqueado |
 
 ## Regra de comunicação
 
