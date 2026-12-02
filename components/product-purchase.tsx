@@ -11,7 +11,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
  }),[variations,sizeAttribute]);
  const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
- const blockedByStock=!product.is_purchasable;
+ const cannotPurchase=!product.is_purchasable;
  const needsSize=product.type==="variable"&&availableSizes.length>0&&!selectedVariation;
  const addUrl=useMemo(()=>{
   const url=new URL("https://wp.unrush.com.br/cart/");
