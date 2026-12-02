@@ -77,20 +77,20 @@ export function ProductSpin({product,large=false,interactive=true}:{product:Stor
   <span className="unr-spin-side">{two?(reversed?"FRENTE · 2/2":"COSTAS · 1/2"):"VISÃO ÚNICA"}</span>
  </div>;
 }
-export function ProductCard({product,index=0}:{product:StoreProduct;index?:number}) {
- const category=categoryFor(product);
+export function ProductCard({product}:{product:StoreProduct;index?:number}) {
  const productUrl="/produto/"+product.slug;
- return <article className="unr-product-card" style={{"--idx":index} as CSSProperties}>
-  <div className="unr-product-image"><span className="unr-product-corner">{String(index+1).padStart(2,"0")} / DROP 001</span>
-   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product} interactive={false}/></Link>
-   <Link className="unr-product-more" href={productUrl}>VER DETALHES <Icon name="diagonal" size={17}/></Link>
-  </div>
-  <div className="unr-product-info"><div><span className="unr-product-kind">{category==="pista"?"TRACK CULTURE":category==="garagem"?"GARAGE CULTURE":"STREET CULTURE"}</span><Link href={"/produto/"+product.slug} className="unr-product-name">{stripHtml(product.name.replace(/^Camiseta /i,""))}</Link></div><strong className="unr-product-price">{formatPrice(product)}</strong></div>
-  <div className="unr-product-ctas" aria-label={"Ações para "+stripHtml(product.name)}>
-   <Link className="unr-product-cta" href={productUrl}>VER DETALHES <Icon name="diagonal" size={15}/></Link>
-   <Link className="unr-product-cta" href={productUrl+"#tamanhos"}>VER TAMANHOS <Icon name="arrow" size={15}/></Link>
-   <Link className="unr-product-cta unr-product-cta-primary" href={productUrl+"#comprar"}>IR PARA COMPRA <Icon name="diagonal" size={15}/></Link>
-  </div>
+ const image=product.images?.[0];
+ const name=stripHtml(product.name.replace(/^Camiseta\\s+/i,"").trim());
+ return <article className="unr-product-card">
+  <Link className="unr-product-card-link" href={productUrl} aria-label={"Ver produto "+name}>
+   <div className="unr-product-image">
+    {image?<img className="unr-product-card-photo" src={image.src} srcSet={image.srcset||undefined} sizes="(max-width:680px) 50vw, (max-width:1000px) 33vw, 25vw" alt={image.alt||name} loading="lazy"/>:<div className="unr-product-card-empty" aria-hidden="true">UNRUSH</div>}
+   </div>
+   <div className="unr-product-info">
+    <h3 className="unr-product-name">{name}</h3>
+    <strong className="unr-product-price">{formatPrice(product)}</strong>
+   </div>
+  </Link>
  </article>;
 }
 export function ProductGrid({products}:{products:StoreProduct[]}) {
