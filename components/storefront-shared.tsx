@@ -33,7 +33,7 @@ export function SiteHeader() {
    </nav>
    <div className="unr-header-actions">
     <button className="unr-icon-btn" type="button" aria-label="Buscar produtos" aria-expanded={searchOpen} onClick={()=>setSearchOpen(!searchOpen)}><Icon name={searchOpen?"close":"search"} size={22}/></button>
-    <Link href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></a>
+    <Link href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></Link>
    </div>
   </div>
   {searchOpen&&<form className="unr-searchbar unr-container" action="/loja"><Icon name="search" size={19}/><input type="search" name="q" autoFocus placeholder="BUSQUE UMA ESTAMPA, CARRO OU CULTURA..." value={term} onChange={e=>setTerm(e.target.value)} aria-label="Buscar produtos"/><button type="submit">VER RESULTADOS <Icon name="diagonal" size={16}/></button></form>}
