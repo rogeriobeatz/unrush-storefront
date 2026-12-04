@@ -21,21 +21,12 @@ jobs:
           node-version: 22
       - name: Install dependencies and create lockfile
         run: npm install
-      - name: Capture lockfile and dependency audit for F0
+      - name: Export generated lockfile for F0
         run: |
           echo "LOCKFILE_BASE64_BEGIN"
           base64 -w 0 package-lock.json
           echo
           echo "LOCKFILE_BASE64_END"
-          timeout 45s npm audit --json > /tmp/npm-audit.json || true
-          if [ -s /tmp/npm-audit.json ]; then
-            echo "NPM_AUDIT_BASE64_BEGIN"
-            base64 -w 0 /tmp/npm-audit.json
-            echo
-            echo "NPM_AUDIT_BASE64_END"
-          else
-            echo "NPM_AUDIT_EMPTY_OR_TIMED_OUT"
-          fi
       - name: Lint
         run: npm run lint
       - name: Typecheck
