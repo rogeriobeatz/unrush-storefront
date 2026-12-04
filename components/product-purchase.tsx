@@ -27,7 +27,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
   url.searchParams.set("variation_id",String(selectedVariation?.id||""));
   url.searchParams.set("quantity","1");
   if(sizeAttribute){
-   const attributeKey=sizeAttribute.taxonomy||sizeAttribute.name.toLowerCase().trim().replace(/\\s+/g,"-");
+   const attributeKey=sizeAttribute.taxonomy||sizeAttribute.name.toLowerCase().trim().replace(/\s+/g,"-");
    const attributeValue=sizeAttribute.taxonomy?selectedVariation?.rawValue.toLowerCase():selectedVariation?.rawValue;
    url.searchParams.set("attribute_"+attributeKey,attributeValue||"");
   }
