@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useRef,useState} from "react";
-import type {CSSProperties,PointerEvent,KeyboardEvent} from "react";
+import type {PointerEvent,KeyboardEvent} from "react";
 import type {StoreProduct} from "@/lib/woocommerce";
 import {formatPrice,stripHtml} from "@/lib/woocommerce";
 
@@ -29,11 +29,11 @@ export function SiteHeader() {
    <button className="unr-mobile-menu unr-icon-btn" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?"Fechar menu":"Abrir menu"} aria-expanded={menuOpen}><Icon name={menuOpen?"close":"menu"}/></button>
    <Brand/>
    <nav className={"unr-nav"+(menuOpen?" is-open":"")} aria-label="Navegação principal">
-    <Link href="/loja">O DROP</Link><a href="/#manifesto" onClick={()=>setMenuOpen(false)}>MANIFESTO</a><a href="/#garage-files" onClick={()=>setMenuOpen(false)}>GARAGE FILES</a><a href="/#qualidade" onClick={()=>setMenuOpen(false)}>A PEÇA</a>
+    <Link href="/loja">O DROP</Link><Link href="/#manifesto" onClick={()=>setMenuOpen(false)}>MANIFESTO</Link><Link href="/#garage-files" onClick={()=>setMenuOpen(false)}>GARAGE FILES</Link><Link href="/#qualidade" onClick={()=>setMenuOpen(false)}>A PEÇA</Link>
    </nav>
    <div className="unr-header-actions">
     <button className="unr-icon-btn" type="button" aria-label="Buscar produtos" aria-expanded={searchOpen} onClick={()=>setSearchOpen(!searchOpen)}><Icon name={searchOpen?"close":"search"} size={22}/></button>
-    <a href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></a>
+    <Link href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></a>
    </div>
   </div>
   {searchOpen&&<form className="unr-searchbar unr-container" action="/loja"><Icon name="search" size={19}/><input type="search" name="q" autoFocus placeholder="BUSQUE UMA ESTAMPA, CARRO OU CULTURA..." value={term} onChange={e=>setTerm(e.target.value)} aria-label="Buscar produtos"/><button type="submit">VER RESULTADOS <Icon name="diagonal" size={16}/></button></form>}
@@ -44,8 +44,8 @@ export function SiteFooter() {
  return <footer className="unr-footer"><div className="unr-container">
   <div className="unr-footer-top">
    <div><Brand invert/><p>Streetwear automotivo brasileiro.<br/>Curitiba / PR. SLOW OBSESSION™</p></div>
-   <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><a href="/#manifesto">Nossa história</a><a href="/#qualidade">Qualidade</a></div>
-   <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><a href="/carrinho">Carrinho</a><a href="/checkout">Checkout</a></div>
+   <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><Link href="/#manifesto">Nossa história</Link><Link href="/#qualidade">Qualidade</Link></div>
+   <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><Link href="/carrinho">Carrinho</Link><Link href="/checkout">Checkout</Link></div>
    <div><h3>SUPORTE</h3><a href="https://wp.unrush.com.br/contact-us/">Ajuda e dúvidas</a><a href="https://wp.unrush.com.br/contato/">Contato</a><a href="https://wp.unrush.com.br/order-tracking/">Rastrear pedido</a><a href="https://wp.unrush.com.br/refund_returns/">Trocas e devoluções</a></div><div><h3>COMUNIDADE</h3><a href="https://instagram.com/unrushco" target="_blank" rel="noreferrer">Instagram @unrushco</a><Link href="/loja">Loja online</Link></div>
   </div>
   <div className="unr-footer-bottom"><span>© {new Date().getFullYear()} UNRUSH. TODOS OS DIREITOS RESERVADOS.</span><span>STATUS NÃO COMPRA RESPEITO. PAIXÃO, SIM.</span></div>
@@ -68,7 +68,7 @@ export function ProductSpin({product,large=false,interactive=true}:{product:Stor
   onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;dragged.current=false}}
   onPointerEnter={e=>{if(e.pointerType==="mouse"&&two)setReversed(true)}}
   onPointerLeave={e=>{if(e.pointerType==="mouse"&&two)setReversed(false);down.current=null}}
-  onClick={interactive?e=>{if(dragged.current){dragged.current=false;return}if(two)setReversed(v=>!v)}:e=>{if(dragged.current){e.preventDefault();e.stopPropagation();dragged.current=false}}} onKeyDown={interactive?keyDown:undefined}>
+  onClick={interactive?()=>{if(dragged.current){dragged.current=false;return}if(two)setReversed(v=>!v)}:e=>{if(dragged.current){e.preventDefault();e.stopPropagation();dragged.current=false}}} onKeyDown={interactive?keyDown:undefined}>
   <span className="unr-spin-stage"><span className="unr-spin-inner">
    <span className="unr-spin-face unr-spin-face--back">{back?<img src={large?back.src:(back.thumbnail||back.src)} srcSet={back.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(back.alt||product.name)+" — costas"} loading="lazy" draggable={false}/>:<span className="unr-spin-placeholder">UNRUSH</span>}</span>
    {two&&<span className="unr-spin-face unr-spin-face--front"><img src={large?front.src:(front.thumbnail||front.src)} srcSet={front.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(front.alt||product.name)+" — frente"} loading="lazy" draggable={false}/></span>}
