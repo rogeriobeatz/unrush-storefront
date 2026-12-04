@@ -15,9 +15,9 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
  const {slug}=await params;
  const [product,allProducts]=await Promise.all([getProductBySlug(slug),getProducts()]);
  if(!product)notFound();
- const name=stripHtml(product.name.replace(/^Camiseta\\s+/i,"").trim());
+ const name=stripHtml(product.name.replace(/^Camiseta\s+/i,"").trim());
  const rawDescription=product.short_description||product.description||"";
- const description=stripHtml(rawDescription).replace(/\\s+/g," ").trim();
+ const description=stripHtml(rawDescription).replace(/\s+/g," ").trim();
  const related=allProducts.filter(p=>p.id!==product.id&&p.categories?.some(c=>product.categories?.some(pc=>pc.id===c.id))).slice(0,4);
  const price=Number(product.prices?.price||0)>0?formatPrice(product):"PREÇO INDISPONÍVEL";
  return <div id="unrush-storefront"><SiteHeader/><main id="conteudo" className="unr-product-page">
