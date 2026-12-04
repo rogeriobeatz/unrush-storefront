@@ -273,17 +273,42 @@ Os números são de laboratório e variam. Usar como baseline, não como SLO def
 
 ### P0 — Bloqueadores de compra e qualidade (primeiro lote)
 
-- [ ] Corrigir o CI: adicionar configuração ESLint compatível com Next.js 15/ESLint 9 (ou fixar uma versão compatível, escolhendo uma única estratégia).
-- [ ] Criar e versionar `package-lock.json`; substituir `npm install` por `npm ci` no CI.
-- [ ] Identificar as 2 vulnerabilidades com `npm audit`; atualizar somente a cadeia afetada, sem `--force` automático.
-- [ ] Padronizar Node 22 no projeto Vercel e no workflow GitHub.
-- [ ] Corrigir os regexes escapados incorretamente na branch da PR.
-- [ ] Remover qualquer bloqueio por estoque do fluxo de camisetas sob demanda; manter bloqueio apenas quando produto não for comprável ou não houver variação válida.
-- [ ] Corrigir o fluxo de seleção de variação e adicionar testes para atributo global e personalizado, incluindo os IDs reais confirmados.
+- [x] Corrigir o CI: configuração flat do ESLint 9 compatível com Next.js 15 presente no branch da PR; lint validado sem erros.
+- [x] Criar e versionar `package-lock.json`; lock sincronizado com o override `postcss@8.5.34`; CI usa `npm ci`.
+- [x] Auditoria executada no grafo atual: `npm audit --audit-level=high` retornou **0 vulnerabilidades**. O lockfile atualizado mantém `postcss@8.5.34`; nenhuma atualização forçada foi usada.
+- [x] Node 22 confirmado nos dois lados: workflow GitHub usa `node-version: 22`, `package.json` restringe `>=22 <23` e Vercel reporta `nodeVersion: 22.x`.
+- [x] Regexes da branch atual revisados: normalização usa `/\\s+/g` e remoção do prefixo usa `/^Camiseta\\s+/i` em JavaScript/TypeScript, sem dupla barra literal no padrão.
+- [x] Fluxo da PDP não consulta `is_in_stock`: bloqueia somente produto não comprável ou produto variável sem variação válida; camisetas sob demanda não dependem de estoque.
+- [x] Mapeamento extraído para helper testável e coberto por 5 testes. Store API real confirmou NSX `2558` com `pa_tamanho` (P=`2564`) e Orbital `2480` com atributo personalizado (P=`2524`).
 - [ ] Testar em ambiente de teste: adicionar ao carrinho, quantidade, remover, sessão entre subdomínios, CEP/frete, checkout, Pix, cartão, boleto, status de pagamento, retorno e criação do pedido. Nenhum pedido ou pagamento real.
-- [ ] Validar que o carrinho/checkout redirecionam para os slugs atuais `/cart/` e `/checkout/`.
+- [x] Rotas do storefront confirmadas no código para redirecionar ao WooCommerce `/cart/` e `/checkout/`; páginas de backend correspondentes já foram identificadas na auditoria. A sessão real do carrinho continua pendente de staging.
 
 **Saída obrigatória do P0:** CI verde (lint + typecheck + build), variação correta no carrinho e trilha de checkout comprovada em sandbox.
+
+### Estado de execução do F0 — 2026-12-04
+
+**F0 de código e qualidade: VALIDADO no branch da PR #2.** O commit validado é `64da8bb4df1bdf10a4f84551ebdf7c184dbb85b5`; o workflow GitHub Actions `47344980648` terminou com sucesso em todas as etapas.
+
+| Gate | Resultado | Evidência |
+|---|---|---|
+| Instalação reprodutível | PASSOU | `npm ci` |
+| Segurança de dependências | PASSOU | `npm audit --audit-level=high`: 0 vulnerabilidades |
+| ESLint | PASSOU | `npm run lint`: 0 erros; permanecem avisos de `<img>` e aviso de módulo da configuração ESLint |
+| Testes de variação | PASSOU | `npm test`: 5 testes, 5 aprovados, 0 falhas |
+| TypeScript | PASSOU | `npm run typecheck` |
+| Build | PASSOU | `npm run build`, Next.js 15.5.29; rotas /, /loja, /produto/[slug], /carrinho e /checkout geradas |
+| Node | PASSOU | Vercel `22.x`, workflow Node 22, `engines >=22 <23` |
+
+**Correções implementadas no branch da PR #2:**
+- Lockfile atualizado para refletir o override de PostCSS; workflow trocado de `npm install` para `npm ci`, com cache npm e auditoria explícita.
+- Pipeline passou a executar lint, testes nativos Node, typecheck e build.
+- Fechamento incorreto de um componente `Link` corrigido e navegação interna da dock para a home convertida para `next/link`.
+- Lógica de tamanho e URL de carrinho extraída para `lib/variation-selection.js`; fluxo de compra não usa estoque como bloqueio.
+- Testes exercitam os atributos global e personalizado com IDs reais observados na Store API, ordenação de tamanhos, produto variável sem variação e produto simples.
+
+**F0 transacional: BLOQUEADO / NÃO VALIDADO.** A Store API permite validar os dados e os URLs de variação, mas não prova que a sessão anônima do WooCommerce recebe o item, conserva a variação entre subdomínios, recalcula frete e conclui pagamento. Não foi demonstrado nesta execução um ambiente isolado de staging com credenciais Mercado Pago de teste. Como `wp.unrush.com.br` é o backend de produção, não foi criado pedido, não foi iniciado pagamento e não foi feita alteração de configuração comercial. Não marcar o F0 global como 100% até executar o teste transacional completo em staging/sandbox.
+
+**Próximo gate obrigatório:** provisionar ou confirmar staging WordPress/WooCommerce separado da produção, habilitar credenciais de teste do Mercado Pago nesse ambiente e executar adicionar/alterar/remover item, sessão e cookies, CEP/frete, checkout, Pix/cartão/boleto, webhook, status do pedido, email e estorno. Depois, repetir no preview Vercel do commit atual; só então avaliar merge/publicação.
 
 ### P1 — Normalização do backend e painel administrativo
 
@@ -337,17 +362,13 @@ Não usar “100%” como promessa abstrata. Marcar como concluído somente quan
 
 ## 9. Estado de retomada — próximo passo exato
 
-**Não alterar WordPress, pagamentos, frete, DNS ou produção agora.**
+**F0 de código/qualidade está validado no branch da PR #2. Não fazer merge nem publicar ainda.**
 
-1. Trabalhar primeiro no repositório local/branch:
-   - CI (ESLint 9 + lockfile + npm ci + auditoria npm);
-   - regexes do branch PR #2;
-   - testes de mapeamento de atributo global/personalizado;
-   - testes de redirect/cart sem criar pedido real.
-2. Corrigir documentação antiga e manter este arquivo atualizado em cada lote.
-3. Quando CI estiver verde, pedir/gerar um único preview Vercel para HEAD atual e executar QA completo.
-4. Depois dos testes, fazer merge e confirmar deploy de produção.
-5. Só então seguir para normalização WooCommerce e testes de operação administrativa em staging.
+1. Confirmar um ambiente WordPress/WooCommerce de staging separado de `wp.unrush.com.br` e credenciais de teste Mercado Pago.
+2. Executar QA transacional completo nesse ambiente, incluindo cookies/sessão cross-subdomain, variação real, quantidade, remoção, CEP/frete, checkout, Pix/cartão/boleto, webhook, pedido, emails e estorno.
+3. Gerar/usar preview Vercel apenas após confirmar limite/custo disponível e validar responsividade/acessibilidade em 360/390/768/1024/1440 px.
+4. Atualizar este documento com evidências do teste transacional. Só então liberar merge da PR #2 e deploy de produção.
+5. Depois, avançar para P1: normalização de atributos, frete e revisão completa do painel administrativo.
 
 ### Referências de código / ambiente
 
@@ -357,7 +378,7 @@ Não usar “100%” como promessa abstrata. Marcar como concluído somente quan
 - PR #2: https://github.com/rogeriobeatz/unrush-storefront/pull/2
 - Preview Vercel existente (um commit atrás do HEAD da PR): https://unrush-storefront-fia0a47up-rogeriobeatz-1040s-projects.vercel.app
 - Production commit: `b8833ff57f7df0cd8abbb1eb3b50152a17d1db98`
-- PR #2 HEAD no momento da auditoria: `7a5143c5af0ea7fa1accdc67041acd0c53390ee4`
+- PR #2 HEAD validado no F0: `64da8bb4df1bdf10a4f84551ebdf7c184dbb85b5`
 - Preview commit existente: `a4d7343febbec97f651e1395d5071b7978a9d546`
 
 ## 10. Log de auditoria
@@ -372,6 +393,7 @@ Não usar “100%” como promessa abstrata. Marcar como concluído somente quan
 | 2026-12-04 | WooCommerce REST payment gateways | cinco métodos Mercado Pago habilitados, sem configuração pendente reportada |
 | 2026-12-04 | Lighthouse mobile homepage | WP 89/96/100/100; Next 100/96/100/100 |
 | 2026-12-04 | GitHub Actions main + PR #2 | lint falha por falta de eslint.config.* sob ESLint 9; build foi pulado |
+| 2026-12-04 | PR #2 commit `64da8bb4df1bdf10a4f84551ebdf7c184dbb85b5` / GitHub Actions `47344980648` | npm ci, npm audit (0 vulnerabilidades), lint, 5 testes, typecheck e build aprovados |
 | 2026-12-04 | Vercel deployment history | preview READY anterior ao último commit; production no main |
 
 **Disciplina de execução:** atualizar este documento após cada lote. Cada tarefa deve ter estado Pendente, Em execução, Bloqueada ou Validada, com commit e evidência. Nunca marcar algo como validado apenas porque o código foi alterado ou o build compilou.
