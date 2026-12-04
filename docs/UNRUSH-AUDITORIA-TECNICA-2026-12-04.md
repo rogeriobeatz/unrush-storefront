@@ -89,6 +89,7 @@ A página pública ainda mostra os cards e a PDP antigos. O código simplificado
 - PHP informado pelo site: **8.3.37**.
 - WooCommerce: **11.3.1**.
 - Tema ativo: **Zanna Child 1.0**; tema pai Zanna 1.1.3 está instalado.
+- O inventário de templates do tema filho não encontrou `single.php`, `page.php`, `archive.php`, `404.php` e `search.php` dentro de `Zanna Child`; como o tema pai Zanna está instalado, isso pode ser herança normal do template hierarchy. Não criar templates por suposição: confirmar os arquivos no pai e testar páginas/arquivos antes de alterar o tema.
 - `wp core verify-checksums`: aprovado; 3.338 arquivos verificados, nenhum mismatch, ausente ou arquivo inesperado.
 - Moeda WooCommerce: `BRL`.
 - IDs configurados nas opções do WooCommerce: carrinho 2182 e checkout 2183.
