@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {StoreProduct} from "@/lib/woocommerce";
 import {SiteHeader,SiteFooter,ShopCatalog} from "@/components/storefront-shared";
 
@@ -49,6 +50,6 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    <section className="unr-finale"><div className="unr-container unr-finale-content"><p className="unr-eyebrow">06 / A GARAGEM ESTÁ ABERTA</p><h2>ENTRE NA<br/>GARAGEM<span>.</span></h2><p>A cultura não para na garagem. Ela vai com você.</p><a className="unr-button" href="/loja">VER O DROP COMPLETO <span>↗</span></a></div><div className="unr-finale-photo" aria-hidden="true"><img src={media.closing} width="768" height="960" alt="" loading="lazy"/></div></section>
   </main>
   <SiteFooter/>
-  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><a href="/" aria-label="Início">⌂<span>INÍCIO</span></a><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://wp.unrush.com.br/cart/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://wp.unrush.com.br/my-account/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
+  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><Link href="/" aria-label="Início">⌂<span>INÍCIO</span></Link><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://wp.unrush.com.br/cart/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://wp.unrush.com.br/my-account/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
  </div>;
 }
