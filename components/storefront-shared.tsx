@@ -80,7 +80,7 @@ export function ProductSpin({product,large=false,interactive=true}:{product:Stor
 export function ProductCard({product}:{product:StoreProduct;index?:number}) {
  const productUrl="/produto/"+product.slug;
  const image=product.images?.[0];
- const name=stripHtml(product.name.replace(/^Camiseta\\s+/i,"").trim());
+ const name=stripHtml(product.name.replace(/^Camiseta\s+/i,"").trim());
  return <article className="unr-product-card">
   <Link className="unr-product-card-link" href={productUrl} aria-label={"Ver produto "+name}>
    <div className="unr-product-image">
