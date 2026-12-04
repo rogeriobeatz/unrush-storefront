@@ -19,9 +19,16 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
       - name: Production build
         run: npm run build
