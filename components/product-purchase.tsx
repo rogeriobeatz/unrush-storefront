@@ -4,8 +4,8 @@ import type {StoreProduct} from "@/lib/woocommerce";
 
 export default function ProductPurchase({product}:{product:StoreProduct}) {
  const sizeAttribute=product.attributes?.find(a=>a.has_variations);
- const variations=product.variations||[];
  const availableSizes=useMemo(()=>{
+  const variations=product.variations||[];
   const order=["PP","P","M","G","GG","G1","G2","G3"];
   const normalized=variations.map(v=>{
    const value=v.attributes.find(a=>a.name.trim().toLowerCase()===(sizeAttribute?.name||"tamanho").trim().toLowerCase())?.value||v.attributes[0]?.value||"";
@@ -16,7 +16,7 @@ export default function ProductPurchase({product}:{product:StoreProduct}) {
    const ai=order.indexOf(a.value),bi=order.indexOf(b.value);
    return (ai<0?order.length:ai)-(bi<0?order.length:bi)||a.value.localeCompare(b.value,"pt-BR");
   });
- },[variations,sizeAttribute]);
+ },[product.variations,sizeAttribute]);
  const [selected,setSelected]=useState("");
  const selectedVariation=availableSizes.find(v=>v.value.toLowerCase()===selected.toLowerCase());
  const cannotPurchase=!product.is_purchasable;
