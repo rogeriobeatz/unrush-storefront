@@ -1,2 +1,12 @@
-import {redirect} from "next/navigation";
-export default function CartPage(){redirect("https://wp.unrush.com.br/cart/");}
+import CartPageClient from "@/components/cart-page";
+
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Sua Garagem — UNRUSH",
+  description: "Confira suas peças UNRUSH antes de finalizar o pedido.",
+  robots: { index: false, follow: false },
+};
+
+export default function CartPage() {
+  return <CartPageClient />;
+}
