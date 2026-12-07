@@ -70,3 +70,42 @@ test("checkout response does not expose WooCommerce order keys or customer IDs",
   assert.equal("customer_id" in safe, false);
   assert.equal("payment_details" in safe.payment_result, false);
 });
+
+test("checkout preserves registered Brazilian address fields", () => {
+  const extended = {
+    ...address,
+    "unrush/document": "12345678901",
+    "unrush/address-number": "100",
+    "unrush/neighborhood": "Centro",
+  };
+  const result = buildCheckoutPayload({
+    billing_address: extended,
+    shipping_address: extended,
+    payment_method: PAYMENT_METHOD_CHECKOUT_PRO,
+    expected_total: "7990",
+    extensions: {
+      woo_better_phone: { billing_phone: "41999999999", shipping_phone: "41999999999" },
+      woo_better_cellphone: { billing_cellphone: "41999999999", shipping_cellphone: "41999999999" },
+      woo_better_phone_country: { billing_phone_country_code: "+55", shipping_phone_country_code: "+55" },
+    },
+  }, [PAYMENT_METHOD_CHECKOUT_PRO]);
+  assert.equal(result.body.billing_address["unrush/document"], "12345678901");
+  assert.equal(result.body.shipping_address["unrush/address-number"], "100");
+  assert.equal(result.body.extensions.woo_better_phone.billing_phone, "41999999999");
+  assert.equal(result.body.extensions.woo_better_phone_country.billing_phone_country_code, "+55");
+});
+
+test("checkout ignores extension namespaces that are not explicitly supported", () => {
+  const result = buildCheckoutPayload({
+    billing_address: address,
+    shipping_address: address,
+    payment_method: PAYMENT_METHOD_CHECKOUT_PRO,
+    expected_total: "7990",
+    extensions: {
+      attacker_namespace: { password: "secret" },
+      woo_better_phone: { billing_phone: "41999999999", admin_key: "nope" },
+    },
+  }, [PAYMENT_METHOD_CHECKOUT_PRO]);
+  assert.deepEqual(Object.keys(result.body.extensions), ["woo_better_phone"]);
+  assert.deepEqual(result.body.extensions.woo_better_phone, { billing_phone: "41999999999" });
+});
