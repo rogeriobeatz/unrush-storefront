@@ -47,7 +47,7 @@ async function addAndVerify(testCase) {
   const returnedItems = Array.isArray(added?.items) ? added.items : [];
   const item = returnedItems.find((candidate) =>
     [candidate.id, candidate.parent_id, candidate.product_id, candidate.variation_id]
-      .some((value) => Number(value) === testCase.productId)
+      .some((value) => Number(value) === testCase.expectedCartId)
   );
   if (!item) {
     const summary = returnedItems.map((candidate) => ({
@@ -117,12 +117,14 @@ try {
   results.push(await addAndVerify({
     name: "NSX global pa_tamanho",
     productId: 2558,
+    expectedCartId: 2564,
     attribute: "pa_tamanho",
     value: "p",
   }));
   results.push(await addAndVerify({
     name: "Orbital custom Tamanho",
     productId: 2480,
+    expectedCartId: 2524,
     attribute: "Tamanho",
     value: "P",
   }));
