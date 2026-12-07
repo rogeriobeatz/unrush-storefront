@@ -48,7 +48,7 @@
 
 ### Fase 0 — Diagnóstico e contenção
 
-- [x] Confirmar repositório, branch, PR #2 e HEAD de trabalho `1e78e3bb3296453dcec2e207f1afbca6f8c7fd0f`.
+- [x] Confirmar repositório, branch, PR #2 e HEAD de trabalho `3eaace5835a9549555a57739bc9af8fcea88a415`.
 - [x] Confirmar que a PR #2 ainda está aberta e não incorporada.
 - [x] Confirmar acesso de leitura ao WordPress por REST API e WP-CLI, apesar de a checagem de metadados do WPVibe não responder normalmente.
 - [x] Inventariar páginas públicas e IDs.
@@ -69,7 +69,6 @@
 - [x] Confirmar que `/cart` e `/my-account/` ainda chegam ao WooCommerce por redirect temporário; `/carrinho` e `/checkout` permanecem no checkout clássico.
 - [ ] Capturar os códigos HTTP da primeira resposta (308 nos aliases permanentes) sem seguir o redirect automaticamente.
 - [ ] Confirmar canonical, sitemap e Search Console após o preview.
-- [ ] Confirmar canonical, sitemap e Search Console após o preview.
 - [ ] Aplicar no backend WordPress redirects de `/`, `/shop/` e `/product/{slug}/` para o domínio principal, preservando as rotas técnicas listadas nas regras de segurança.
 - [ ] Validar cada redirect no staging/preview antes de publicar no backend.
 
@@ -82,27 +81,34 @@
 - [x] Sanitizar a resposta do WooCommerce e não devolver endereços/e-mail do cliente ao frontend no endpoint de carrinho.
 - [x] Criar testes para atributos `pa_tamanho`, `Tamanho`, ações de mutação, quantidade inválida e sanitização de dados.
 - [x] CI completo passou no run `47728734431` (10 testes, lint, audit, typecheck e build).
-- [x] Validar `GET /api/cart` no preview: HTTP 200, payload de carrinho e cookie HttpOnly/Secure/SameSite emitido.
+- [x] Validar `GET /api/cart` no preview: HTTP 200, payload de carrinho vazio e cookie HttpOnly/Secure/SameSite emitido.
+- [x] Alinhar validade do cookie com a claim `exp` do Cart-Token Woo (no preview, Max-Age de 172800s/48h); recusar JWT malformado/expirado.
+- [x] Confirmar `NEXT_PUBLIC_WC_URL=https://wp.unrush.com.br` nas variáveis de ambiente de preview, production e development.
+- [x] Comparar payloads com produtos reais: NSX 2558 usa `pa_tamanho` com slugs minúsculos; Orbital 2480 usa atributo personalizado `Tamanho` com valores maiúsculos.
+- [ ] Testar persistência com o mesmo cookie em requisições sucessivas, reload e nova aba; o fetcher Vercel atual não mantém cookies entre chamadas.
 - [ ] Testar mutations contra um staging isolado; nenhum POST de carrinho foi enviado à loja real.
 - [ ] Integrar PDP e UI do carrinho ao BFF somente no corte conjunto com checkout headless.
-- [ ] Testar persistência em reload, nova aba, expiração e múltiplas sessões.
-- [ ] Validar atributo global `pa_tamanho` e atributos personalizados `Tamanho` com casos reais do catálogo.
 - [ ] Construir carrinho React com estados vazio, carregando, erro, sessão expirada e alteração em andamento.
-- [ ] Validar persistência após reload, nova aba e expiração de sessão.
 - [ ] Validar prevenção de double-submit e mensagens para erros 400/401/403/409/5xx.
 - [ ] Confirmar preço, desconto, totais e dados de item vindos do WooCommerce, sem cálculo duplicado em React.
 
 ### Fase 3 — Endereço e frete
 
 - [ ] Implementar atualização de endereço por CEP e dados brasileiros requeridos.
-- [ ] Obter cotações do WooCommerce/integrações ativas; não reproduzir cálculo de frete no Next.js.
+- [x] Inspecionar código ativo de Melhor Envio, Shipping Simulator e Campos Checkout Brasileiro; registrar a superfície de integração.
+- [x] Confirmar versões ativas: Melhor Envio 3.0.8; Shipping Simulator 3.0.6; Campos Checkout Brasileiro 5.2.6.
+- [x] Confirmar estaticamente que o Melhor Envio registra `WC_Shipping_Method` e calcula com CEP de origem/destino e itens do carrinho.
+- [x] Confirmar estaticamente que o Shipping Simulator injeta calculadora visual via scripts/admin-ajax em páginas clássicas e adiciona filtros/hooks de cálculo de frete.
+- [x] Confirmar que o código de campos brasileiros contempla checkout Blocks via APIs do WooCommerce, e que Melhor Envio evita registrar campos duplicados quando detecta o plugin Link Nacional.
+- [ ] Obter cotações do WooCommerce/integrações ativas com um carrinho real em staging; não reproduzir cálculo de frete no Next.js.
 - [ ] Validar Melhor Envio e Shipping Simulator em conjunto; identificar quais métodos são legados antes de desativar qualquer um.
 - [ ] Selecionar método de entrega e confirmar que o total retornado pelo WooCommerce foi atualizado.
 - [ ] Testar CEP inválido, endereço incompleto, ausência de cotação e mudança de endereço após cotação.
 
 ### Fase 4 — Checkout e pagamento headless
 
-- [ ] Confirmar compatibilidade do Mercado Pago com o endpoint Store API Checkout, e não apenas com WooCommerce Blocks.
+- [x] Inspecionar código do Mercado Pago 8.11.0: registra métodos de pagamento para WooCommerce Blocks, scripts de gateway e callbacks AJAX próprios para 3DS.
+- [ ] Confirmar compatibilidade do Mercado Pago com o endpoint Store API Checkout em um fluxo headless de verdade; suporte a Blocks não prova compatibilidade com um frontend React customizado.
 - [ ] Mapear campos obrigatórios do checkout brasileiro (CPF/CNPJ, telefone, endereço e campos dos plugins).
 - [ ] Implementar checkout server-mediated sem expor credenciais administrativas.
 - [ ] Testar cada método habilitado separadamente: Pix, cartão, boleto, Mercado Parcelado e Checkout Pro, conforme suporte real do plugin.
@@ -141,9 +147,13 @@
 - Auditoria de leitura do WordPress e do repositório concluída.
 - Inventário das páginas e opções WooCommerce concluído.
 - Rotas `/shop` e `/product/:slug` configuradas e destinos conferidos no preview; `/cart` e `/my-account` continuam encaminhando ao Woo clássico.
-- CI completo do BFF e redirects aprovado no run `47728734431`; 10 testes passaram.
-- `GET /api/cart` verificado no preview; Cart-Token é persistido em cookie HttpOnly/Secure/SameSite e os endereços do cliente não são repassados ao browser por essa rota.
-- BFF de carrinho implementado para leitura e mutations; não está conectado aos botões da PDP nem ativado no fluxo de compra.
+- CI completo aprovado no run `47730027836`: 13 testes passaram, lint/audit/typecheck/build verdes.
+- Preview Vercel READY no commit `3eaace5835a9549555a57739bc9af8fcea88a415`.
+- `GET /api/cart` verificado no preview; Cart-Token é persistido em cookie HttpOnly/Secure/SameSite, com Max-Age alinhado à expiração do token; a resposta não repassa endereço/e-mail do cliente.
+- BFF de carrinho implementado para leitura e mutations, mas não conectado aos botões da PDP nem ativado no fluxo de compra.
+- Variável `NEXT_PUBLIC_WC_URL` confirmada com `https://wp.unrush.com.br` em todos os ambientes Vercel.
+- Contratos de atributos reais confirmados para NSX e Orbital.
+- Integrações analisadas estaticamente: Mercado Pago Blocks/3DS; Melhor Envio como `WC_Shipping_Method`; Shipping Simulator com calculadora visual clássica e hooks de frete; Campos Checkout Brasileiro com suporte declarado a Blocks.
 - As páginas operacionais do WooCommerce foram preservadas.
 
 **Não feito (intencionalmente)**
@@ -156,7 +166,7 @@
 - Nenhuma regra de redirect no backend foi publicada.
 - Nenhuma alteração de DNS ou deploy de produção foi feita.
 
-**Bloqueio atual:** staging WooCommerce separado + credenciais de sandbox para validar mutations, sessão, frete e pagamentos. O WordPress conectado consultado é produção; não usar como ambiente de teste transacional. A ferramenta de fetch Vercel segue redirects same-origin, então o destino foi conferido, mas o código inicial 308 ainda precisa de captura sem seguir o redirect.
+**Bloqueio atual:** staging WooCommerce separado + credenciais de sandbox para validar mutations, persistência de sessão, CEP/frete e pagamentos. A conta WPVibe lista apenas `wp.unrush.com.br` e `unrush.com.br` como os ambientes UNRUSH conectados; ambos são produção e não podem ser usados para mutations. A inspeção estática de plugins não substitui testes runtime. A ferramenta de fetch Vercel segue redirects same-origin e não mantém cookie entre chamadas, então a persistência real do Cart-Token segue pendente. A ferramenta de fetch Vercel segue redirects same-origin, então o destino foi conferido, mas o código inicial 308 ainda precisa de captura sem seguir o redirect.
 
 ## Log de alterações
 
@@ -167,4 +177,6 @@
 | 06/12/2026 | Exclusão de páginas | Não realizada; páginas estão vinculadas a WooCommerce, suporte ou plugin | Preservadas por segurança |
 | 06/12/2026 | Redirects WordPress | `unrush-headless-redirects.php` + include em `functions.php` no draft `zanna-child-wpvibe-draft`; preview renderiza sem fatal | Preparado em rascunho; publicação pendente |
 
-| 06/12/2026 | BFF do carrinho | `app/api/cart/route.ts`, `lib/store-api-cart.js`, `test/store-api-cart.test.mjs`; CI run `47728734431`; preview GET 200 + cookie seguro | Implementado e build/teste validados; mutações aguardam staging |
+| 06/12/2026 | BFF do carrinho | `app/api/cart/route.ts`, `lib/store-api-cart.js`, `lib/cart-token.js`, testes de contrato/token; CI run `47730027836` (13 testes) e preview GET 200 + cookie Max-Age 48h seguro | Implementado e build/teste validados; mutações/persistência aguardam staging |
+
+| 06/12/2026 | Inspeção de integrações comerciais | WPVibe read-only: Mercado Pago 8.11.0, Melhor Envio 3.0.8, Shipping Simulator 3.0.6 e Campos Checkout Brasileiro 5.2.6; fontes de plugin revisadas | Compatibilidade técnica parcial identificada; runtime em staging pendente |
