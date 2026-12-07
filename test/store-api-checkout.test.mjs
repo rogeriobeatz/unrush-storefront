@@ -14,15 +14,16 @@ const address = {
   country: "BR",
   email: "joao@example.com",
   phone: "41999999999",
-  "unrush/document": "52998224725",
   "unrush/address-number": "100",
   "unrush/neighborhood": "Centro",
 };
+const additionalFields = { "unrush/document": "52998224725" };
 
 test("checkout payload requires Brazilian addresses and the enabled Checkout Pro gateway", () => {
   const result = buildCheckoutPayload({
     billing_address: address,
     shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO,
     expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]);
@@ -34,6 +35,7 @@ test("checkout payload requires Brazilian addresses and the enabled Checkout Pro
 test("checkout refuses unavailable gateways and unexpected payment methods", () => {
   assert.equal(buildCheckoutPayload({
     billing_address: address, shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
   }, []).error, "payment_method_unavailable");
   assert.equal(buildCheckoutPayload({
@@ -45,14 +47,17 @@ test("checkout refuses unavailable gateways and unexpected payment methods", () 
 test("checkout validates addresses, CEP and expected total", () => {
   assert.equal(buildCheckoutPayload({
     billing_address: { ...address, email: "bad-email" }, shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_billing_address");
   assert.equal(buildCheckoutPayload({
     billing_address: address, shipping_address: { ...address, postcode: "abc" },
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_shipping_address");
   assert.equal(buildCheckoutPayload({
     billing_address: address, shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "79.90",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_expected_total");
 });
@@ -77,13 +82,13 @@ test("checkout response does not expose WooCommerce order keys or customer IDs",
 test("checkout preserves registered Brazilian address fields", () => {
   const extended = {
     ...address,
-    "unrush/document": "52998224725",
     "unrush/address-number": "100",
     "unrush/neighborhood": "Centro",
   };
   const result = buildCheckoutPayload({
     billing_address: extended,
     shipping_address: extended,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO,
     expected_total: "7990",
     extensions: {
@@ -92,7 +97,7 @@ test("checkout preserves registered Brazilian address fields", () => {
       woo_better_phone_country: { billing_phone_country_code: "+55", shipping_phone_country_code: "+55" },
     },
   }, [PAYMENT_METHOD_CHECKOUT_PRO]);
-  assert.equal(result.body.billing_address["unrush/document"], "12345678901");
+  assert.equal(result.body.additional_fields["unrush/document"], "52998224725");
   assert.equal(result.body.shipping_address["unrush/address-number"], "100");
   assert.equal(result.body.extensions.woo_better_phone.billing_phone, "41999999999");
   assert.equal(result.body.extensions.woo_better_phone_country.billing_phone_country_code, "+55");
@@ -102,6 +107,7 @@ test("checkout ignores extension namespaces that are not explicitly supported", 
   const result = buildCheckoutPayload({
     billing_address: address,
     shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO,
     expected_total: "7990",
     extensions: {
@@ -121,9 +127,9 @@ test("CPF and alphanumeric CNPJ use their check digits", () => {
 });
 
 test("checkout rejects invalid or mismatched CPF/CNPJ values", () => {
-  const bad = { ...address, "unrush/document": "11111111111" };
   assert.equal(buildCheckoutPayload({
-    billing_address: bad, shipping_address: bad,
+    billing_address: address, shipping_address: address,
+    additional_fields: { "unrush/document": "11111111111" },
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_billing_document");
 });
