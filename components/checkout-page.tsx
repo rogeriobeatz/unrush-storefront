@@ -230,8 +230,8 @@ export default function CheckoutPageClient() {
     try {
       const next = await readCartAction({
         action: "update_customer",
-        billing_address: addressPayload(billing, document),
-        shipping_address: addressPayload(destination, document),
+        billing_address: addressPayload(billing),
+        shipping_address: addressPayload(destination),
       });
       setCart(next);
       const nextRates = flattenRates(next.shipping_rates || []);
