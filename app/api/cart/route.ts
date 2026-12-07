@@ -22,6 +22,10 @@ function originIsAllowed(request: NextRequest) {
   return fetchSite !== "cross-site";
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ error: code, message }, {
     status,
@@ -88,7 +92,9 @@ export async function POST(request: NextRequest) {
 
   let input: unknown;
   try {
-    input = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 16_384) return jsonError(413, "payload_too_large", "Requisição muito grande.");
+    input = JSON.parse(rawBody);
   } catch {
     return jsonError(400, "invalid_json", "O corpo da requisição deve ser JSON válido.");
   }
