@@ -95,6 +95,75 @@ async function addAndVerify(testCase) {
   };
 }
 
+
+async function verifyShippingQuote() {
+  const added = await request("/cart/add-item", "POST", {
+    id: 2558,
+    quantity: 1,
+    variation: [{ attribute: "pa_tamanho", value: "p" }],
+  });
+  const item = (added.items || []).find((candidate) => Number(candidate.id) === 2564);
+  if (!item) throw new Error("Shipping test: NSX P variation was not added.");
+
+  const address = {
+    first_name: "UNRUSH",
+    last_name: "TESTE",
+    address_1: "Rua de Teste",
+    address_2: "",
+    city: "Curitiba",
+    state: "PR",
+    postcode: "80000-000",
+    country: "BR",
+    email: "store-api-smoke@example.test",
+    phone: "41999999999",
+  };
+
+  const updated = await request("/cart/update-customer", "POST", {
+    billing_address: address,
+    shipping_address: address,
+  });
+  const packages = Array.isArray(updated.shipping_rates) ? updated.shipping_rates : [];
+  const rates = packages.flatMap((pkg) =>
+    (pkg.shipping_rates || []).map((rate) => ({
+      packageId: Number(pkg.package_id ?? 0),
+      rateId: rate.rate_id,
+      name: rate.name,
+      price: rate.price,
+    }))
+  );
+
+  if (!rates.length) {
+    throw new Error("Shipping test: WooCommerce returned no shipping rates for CEP 80000-000. " +
+      JSON.stringify({ packages: packages.map((pkg) => ({ package_id: pkg.package_id, name: pkg.name, rateCount: (pkg.shipping_rates || []).length })) }));
+  }
+
+  const first = rates[0];
+  const selected = await request("/cart/select-shipping-rate", "POST", {
+    package_id: first.packageId,
+    rate_id: first.rateId,
+  });
+  const selectedPackages = Array.isArray(selected.shipping_rates) ? selected.shipping_rates : [];
+  const confirmed = selectedPackages.some((pkg) =>
+    (pkg.shipping_rates || []).some((rate) => rate.rate_id === first.rateId && rate.selected === true)
+  );
+
+  const cartAfterSelection = selected;
+  const selectedItem = (cartAfterSelection.items || []).find((candidate) => candidate.key === item.key);
+  if (!selectedItem) throw new Error("Shipping test: cart item disappeared after rate selection.");
+
+  await request("/cart/remove-item", "POST", { key: item.key });
+  const cleanCart = await request("/cart");
+  if (Number(cleanCart.items_count) !== 0) throw new Error("Shipping test: cleanup failed.");
+
+  return {
+    postalCode: "80000-000",
+    quoteCount: rates.length,
+    firstRate: { packageId: first.packageId, rateId: first.rateId, name: first.name, price: first.price },
+    selectionConfirmed: confirmed,
+    cleanup: "passed",
+  };
+}
+
 async function cleanup() {
   if (!cartToken) return;
   try {
@@ -129,6 +198,7 @@ try {
     value: "P",
   }));
 
+  const shipping = await verifyShippingQuote();
   await cleanup();
   process.stdout.write(JSON.stringify({
     ok: true,
@@ -137,6 +207,7 @@ try {
     ordersCreated: 0,
     paymentsAttempted: 0,
     results,
+    shipping,
   }, null, 2) + "\n");
 } catch (error) {
   await cleanup();
