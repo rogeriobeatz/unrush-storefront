@@ -14,6 +14,9 @@ const address = {
   country: "BR",
   email: "joao@example.com",
   phone: "41999999999",
+  "unrush/document": "52998224725",
+  "unrush/address-number": "100",
+  "unrush/neighborhood": "Centro",
 };
 
 test("checkout payload requires Brazilian addresses and the enabled Checkout Pro gateway", () => {
