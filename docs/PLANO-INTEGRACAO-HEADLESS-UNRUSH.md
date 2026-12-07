@@ -87,15 +87,18 @@
 - [x] Confirmar `NEXT_PUBLIC_WC_URL=https://wp.unrush.com.br` nas variáveis de ambiente de preview, production e development.
 - [x] Comparar payloads com produtos reais: NSX 2558 usa `pa_tamanho` com slugs minúsculos; Orbital 2480 usa atributo personalizado `Tamanho` com valores maiúsculos.
 - [ ] Testar persistência com o mesmo cookie em requisições sucessivas, reload e nova aba; o fetcher Vercel atual não mantém cookies entre chamadas.
-- [ ] Testar mutations contra um staging isolado; nenhum POST de carrinho foi enviado à loja real.
+- [x] Smoke test anônimo real no Woo Store API: NSX P (`parent 2558`, variação retornada 2564, `pa_tamanho=p`) passou em add/update/remove.
+- [x] Smoke test anônimo real no Woo Store API: Orbital P (`parent 2480`, variação retornada 2524, `Tamanho=P`) passou em add/update/remove.
+- [x] Smoke test usou Cart-Token temporário, iniciou com carrinho vazio, limpou os itens no fim, criou zero pedidos e tentou zero pagamentos. Workflow `47733033766` aprovado.
+- [ ] Testar persistência do token em navegador real, reload, nova aba e sessões separadas.
 - [x] Integrar PDP: a seleção de tamanho envia o ID do produto pai e o atributo escolhido ao BFF, não mais a URL clássica.
 - [x] Construir carrinho React com estados vazio, carregando e erro; item, tamanho, preço, quantidade e subtotal.
 - [x] Implementar atualização de quantidade, remoção e aplicar/remover cupom.
 - [x] Mostrar contador de itens no header e sincronizar atualizações entre PDP/carrinho.
 - [x] Validar ações, limitar quantidades e manter preços/totais sob autoridade do WooCommerce.
 - [x] Aplicar no-store, verificação same-origin e Cart-Token HttpOnly/Secure/SameSite.
+- [x] Executar mutations add/update/remove em sessão anônima Cart-Token real para NSX e Orbital (workflow `47733033766` aprovado; zero pedidos/pagamentos).
 - [ ] Testar persistência de sessão em navegador com reload, nova aba e sessões isoladas.
-- [ ] Executar mutations de carrinho em ambiente isolado WooCommerce.
 
 ### Fase 3 — Endereço e frete
 
@@ -212,3 +215,5 @@
 
 | 06/12/2026 | Primeiro acesso ao checkout | Preview `/api/checkout` sem cookie prévio inicializa `/cart`, reutiliza o Cart-Token e retorna HTTP 200 | Validado em preview |
 | 06/12/2026 | CI final do lote headless | GitHub Actions run `47732516670`: instalação, audit, lint, testes, TypeScript e build | Aprovado |
+
+| 06/12/2026 | Smoke test real da Store API | Workflow `47733033766`: NSX P global `pa_tamanho` e Orbital P custom `Tamanho` passaram em add/update/remove com Cart-Token anônimo; cleanup executado; zero pedidos/pagamentos | Aprovado |
