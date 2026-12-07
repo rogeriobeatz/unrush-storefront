@@ -163,17 +163,15 @@ export default function CheckoutPageClient() {
 
   const load = useCallback(async () => {
     try {
-      const [checkoutResponse, nextCart] = await Promise.all([
-        fetch("/api/checkout", { cache: "no-store", credentials: "same-origin" }),
-        readCartAction(),
-      ]);
-      const checkoutPayload = await checkoutResponse.json().catch(() => ({}));
-      if (!checkoutResponse.ok || !checkoutPayload.checkout) {
-        throw new Error(checkoutPayload.message || "Não foi possível iniciar o checkout.");
-      }
+      const nextCart = await readCartAction();
       if (!nextCart.items?.length) {
         window.location.replace("/carrinho");
         return;
+      }
+      const checkoutResponse = await fetch("/api/checkout", { cache: "no-store", credentials: "same-origin" });
+      const checkoutPayload = await checkoutResponse.json().catch(() => ({}));
+      if (!checkoutResponse.ok || !checkoutPayload.checkout) {
+        throw new Error(checkoutPayload.message || "Não foi possível iniciar o checkout.");
       }
       const data = checkoutPayload.checkout as Checkout;
       setCheckoutEnabled(Boolean(checkoutPayload.checkout_enabled));
