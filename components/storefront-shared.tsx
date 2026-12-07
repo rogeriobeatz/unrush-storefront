@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import type {PointerEvent,KeyboardEvent} from "react";
 import type {StoreProduct} from "@/lib/woocommerce";
 import {formatPrice,stripHtml} from "@/lib/woocommerce";
@@ -22,6 +22,25 @@ export function Brand({invert=false}:{invert?:boolean}) {
 }
 export function SiteHeader() {
  const [searchOpen,setSearchOpen]=useState(false),[menuOpen,setMenuOpen]=useState(false),[term,setTerm]=useState("");
+ const [cartCount,setCartCount]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  const load=async()=>{
+   try{
+    const response=await fetch("/api/cart",{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+    if(!response.ok)return;
+    const payload=await response.json();
+    setCartCount(Math.max(0,Number(payload.cart?.items_count||0)));
+   }catch(error){if(error instanceof Error&&error.name!=="AbortError")return;}
+  };
+  const update=(event:Event)=>{
+   const detail=(event as CustomEvent<{count?:number}>).detail;
+   setCartCount(Math.max(0,Number(detail?.count||0)));
+  };
+  void load();
+  window.addEventListener("unrush:cart-updated",update);
+  return ()=>{controller.abort();window.removeEventListener("unrush:cart-updated",update)};
+ },[]);
  return <>
   <a className="unr-skip" href="#conteudo">Pular para o conteúdo</a>
   <div className="unr-topline"><span>CULTURA AUTOMOTIVA BRASILEIRA</span><span>SLOW OBSESSION™ — CURITIBA / PR</span><span>DROP 001 — GARAGE FILES</span></div>
@@ -33,7 +52,7 @@ export function SiteHeader() {
    </nav>
    <div className="unr-header-actions">
     <button className="unr-icon-btn" type="button" aria-label="Buscar produtos" aria-expanded={searchOpen} onClick={()=>setSearchOpen(!searchOpen)}><Icon name={searchOpen?"close":"search"} size={22}/></button>
-    <Link href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></Link>
+    <Link href="/carrinho" className="unr-cart-btn" aria-label={cartCount>0?"Abrir carrinho, "+cartCount+" itens":"Abrir carrinho"}><Icon name="bag" size={21}/>{cartCount>0&&<span className="unr-cart-counter">{cartCount>99?"99+":cartCount}</span>}</Link>
    </div>
   </div>
   {searchOpen&&<form className="unr-searchbar unr-container" action="/loja"><Icon name="search" size={19}/><input type="search" name="q" autoFocus placeholder="BUSQUE UMA ESTAMPA, CARRO OU CULTURA..." value={term} onChange={e=>setTerm(e.target.value)} aria-label="Buscar produtos"/><button type="submit">VER RESULTADOS <Icon name="diagonal" size={16}/></button></form>}
