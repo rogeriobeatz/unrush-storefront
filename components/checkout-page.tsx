@@ -106,7 +106,7 @@ function fromAddress(address?: Address): FormAddress {
     neighborhood: address?.["unrush/neighborhood"] || "",
   };
 }
-function addressPayload(address: FormAddress, document: string): Address {
+function addressPayload(address: FormAddress): Address {
   return {
     first_name: address.first_name.trim(),
     last_name: address.last_name.trim(),
@@ -118,7 +118,6 @@ function addressPayload(address: FormAddress, document: string): Address {
     city: address.city.trim(),
     state: address.state,
     country: "BR",
-    "unrush/document": documentValue(document),
     "unrush/address-number": address.number.trim(),
     "unrush/neighborhood": address.neighborhood.trim(),
   };
@@ -181,7 +180,7 @@ export default function CheckoutPageClient() {
       setBilling(fromAddress(data.billing_address));
       setShipping(fromAddress(data.shipping_address));
       setCart(nextCart);
-      setDocument(documentValue(data.billing_address?.["unrush/document"] || ""));
+      setDocument(documentValue((data as Checkout & { additional_fields?: Record<string,string> }).additional_fields?.["unrush/document"] || ""));
       const existingPackages = flattenRates(nextCart.shipping_rates || []);
       setRates(existingPackages);
       const selected = existingPackages.find((entry) => entry.rate.selected);
@@ -283,8 +282,9 @@ export default function CheckoutPageClient() {
       const expectedTotal = String(currentCart.totals?.total_price ?? "");
       const destination = sameAddress ? billing : shipping;
       const body = {
-        billing_address: addressPayload(billing, document),
-        shipping_address: addressPayload(destination, document),
+        billing_address: addressPayload(billing),
+        shipping_address: addressPayload(destination),
+        additional_fields: { "unrush/document": documentValue(document) },
         payment_method: PAYMENT_PRO,
         expected_total: expectedTotal,
         customer_note: note,
