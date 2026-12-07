@@ -40,6 +40,7 @@ test("checkout refuses unavailable gateways and unexpected payment methods", () 
   }, []).error, "payment_method_unavailable");
   assert.equal(buildCheckoutPayload({
     billing_address: address, shipping_address: address,
+    additional_fields: additionalFields,
     payment_method: "direct_card", expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "unsupported_payment_method");
 });
