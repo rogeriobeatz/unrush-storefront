@@ -48,7 +48,7 @@
 
 ### Fase 0 — Diagnóstico e contenção
 
-- [x] Confirmar repositório, branch, PR #2 e HEAD de trabalho `64da8bb4df1bdf10a4f84551ebdf7c184dbb85b5`.
+- [x] Confirmar repositório, branch, PR #2 e HEAD de trabalho `1e78e3bb3296453dcec2e207f1afbca6f8c7fd0f`.
 - [x] Confirmar que a PR #2 ainda está aberta e não incorporada.
 - [x] Confirmar acesso de leitura ao WordPress por REST API e WP-CLI, apesar de a checagem de metadados do WPVibe não responder normalmente.
 - [x] Inventariar páginas públicas e IDs.
@@ -63,16 +63,29 @@
 
 - [x] Adicionar redirects permanentes do storefront `/shop → /loja`, `/product/:slug → /produto/:slug` e `/cart → /carrinho`.
 - [x] Manter `/my-account/*` encaminhado temporariamente ao WooCommerce existente, sem simular login headless.
-- [x] CI da branch passou: instalação, auditoria, lint, testes, typecheck e build; [ ] confirmar respostas HTTP 308 no preview Vercel.
+- [x] CI da branch passou: instalação, auditoria, lint, testes, typecheck e build (run `47728734431`).
+- [x] Preview Vercel READY no commit `1e78e3bb3296453dcec2e207f1afbca6f8c7fd0f`.
+- [x] Confirmar destinos dos aliases no preview: `/shop` resolveu para `/loja`; `/product/camiseta-honda-nsx` resolveu para `/produto/camiseta-honda-nsx`.
+- [x] Confirmar que `/cart` e `/my-account/` ainda chegam ao WooCommerce por redirect temporário; `/carrinho` e `/checkout` permanecem no checkout clássico.
+- [ ] Capturar os códigos HTTP da primeira resposta (308 nos aliases permanentes) sem seguir o redirect automaticamente.
+- [ ] Confirmar canonical, sitemap e Search Console após o preview.
 - [ ] Confirmar canonical, sitemap e Search Console após o preview.
 - [ ] Aplicar no backend WordPress redirects de `/`, `/shop/` e `/product/{slug}/` para o domínio principal, preservando as rotas técnicas listadas nas regras de segurança.
 - [ ] Validar cada redirect no staging/preview antes de publicar no backend.
 
 ### Fase 2 — BFF e carrinho headless
 
-- [ ] Implementar `GET /api/cart` e iniciar/recuperar Cart-Token sem expô-lo ao JavaScript.
-- [ ] Implementar `POST /api/cart/add-item` com ID do produto pai, quantidade e atributos da variação no formato Store API.
-- [ ] Implementar atualização de quantidade, remoção e cupons.
+- [x] Implementar `GET /api/cart` e iniciar/recuperar Cart-Token sem expô-lo ao JavaScript.
+- [x] Implementar `POST /api/cart` com ações validadas para add-item, update-item, remove-item e cupons.
+- [x] Guardar Cart-Token em cookie `Secure`, `HttpOnly`, `SameSite=Lax`, path `/`, por até 30 dias.
+- [x] Desabilitar cache no BFF e rejeitar origem cross-site.
+- [x] Sanitizar a resposta do WooCommerce e não devolver endereços/e-mail do cliente ao frontend no endpoint de carrinho.
+- [x] Criar testes para atributos `pa_tamanho`, `Tamanho`, ações de mutação, quantidade inválida e sanitização de dados.
+- [x] CI completo passou no run `47728734431` (10 testes, lint, audit, typecheck e build).
+- [x] Validar `GET /api/cart` no preview: HTTP 200, payload de carrinho e cookie HttpOnly/Secure/SameSite emitido.
+- [ ] Testar mutations contra um staging isolado; nenhum POST de carrinho foi enviado à loja real.
+- [ ] Integrar PDP e UI do carrinho ao BFF somente no corte conjunto com checkout headless.
+- [ ] Testar persistência em reload, nova aba, expiração e múltiplas sessões.
 - [ ] Validar atributo global `pa_tamanho` e atributos personalizados `Tamanho` com casos reais do catálogo.
 - [ ] Construir carrinho React com estados vazio, carregando, erro, sessão expirada e alteração em andamento.
 - [ ] Validar persistência após reload, nova aba e expiração de sessão.
@@ -123,7 +136,10 @@
 **Concluído neste lote**
 - Auditoria de leitura do WordPress e do repositório concluída.
 - Inventário das páginas e opções WooCommerce concluído.
-- Rotas legadas do storefront configuradas no código; CI passou no commit `f8f6b9d378d7d09650fc7213f7203fd57254e39e`; falta preview para confirmar os redirects HTTP.
+- Rotas `/shop` e `/product/:slug` configuradas e destinos conferidos no preview; `/cart` e `/my-account` continuam encaminhando ao Woo clássico.
+- CI completo do BFF e redirects aprovado no run `47728734431`; 10 testes passaram.
+- `GET /api/cart` verificado no preview; Cart-Token é persistido em cookie HttpOnly/Secure/SameSite e os endereços do cliente não são repassados ao browser por essa rota.
+- BFF de carrinho implementado para leitura e mutations; não está conectado aos botões da PDP nem ativado no fluxo de compra.
 - As páginas operacionais do WooCommerce foram preservadas.
 
 **Não feito (intencionalmente)**
@@ -134,12 +150,14 @@
 - Nenhuma regra de redirect no backend foi publicada.
 - Nenhuma alteração de DNS ou deploy de produção foi feita.
 
-**Bloqueio atual:** staging WooCommerce separado + credenciais de sandbox para validar sessão, frete e pagamentos. O WordPress conectado consultado é produção; não usar como ambiente de teste transacional.
+**Bloqueio atual:** staging WooCommerce separado + credenciais de sandbox para validar mutations, sessão, frete e pagamentos. O WordPress conectado consultado é produção; não usar como ambiente de teste transacional. A ferramenta de fetch Vercel segue redirects same-origin, então o destino foi conferido, mas o código inicial 308 ainda precisa de captura sem seguir o redirect.
 
 ## Log de alterações
 
 | Data | Alteração | Evidência | Estado |
 |---|---|---|---|
 | 06/12/2026 | Inventário WordPress | REST `/wp/v2/pages`; WP-CLI opções WooCommerce e plugins; `/product/{slug}/` observado na Store API | Validado |
-| 06/12/2026 | Redirects legados no storefront | `next.config.ts`; GitHub Actions run `47728306560` (lint, testes, typecheck e build) | CI aprovado; preview HTTP pendente |
+| 06/12/2026 | Redirects legados no storefront | `next.config.ts`; preview Vercel READY; aliases `/shop` e `/product/:slug` resolvidos para os destinos esperados | Destinos validados; código 308 bruto pendente |
 | 06/12/2026 | Exclusão de páginas | Não realizada; páginas estão vinculadas a WooCommerce, suporte ou plugin | Preservadas por segurança |
+
+| 06/12/2026 | BFF do carrinho | `app/api/cart/route.ts`, `lib/store-api-cart.js`, `test/store-api-cart.test.mjs`; CI run `47728734431`; preview GET 200 + cookie seguro | Implementado e build/teste validados; mutações aguardam staging |
