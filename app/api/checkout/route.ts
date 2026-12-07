@@ -8,6 +8,14 @@ export const runtime = "nodejs";
 
 const CART_COOKIE = "unrush_cart_token";
 
+function requiredCheckoutMode() {
+  return process.env.VERCEL_ENV === "production" ? "live" : "sandbox";
+}
+
+function checkoutIsEnabled() {
+  return process.env.WC_CHECKOUT_MODE === requiredCheckoutMode();
+}
+
 function storeApiBase() {
   const configured = process.env.WC_URL || process.env.NEXT_PUBLIC_WC_URL;
   if (!configured) throw new Error("WooCommerce Store API URL is not configured.");
@@ -79,7 +87,11 @@ export async function GET(request: NextRequest) {
       );
     }
     return applyToken(
-      NextResponse.json({ checkout }, { headers: { "Cache-Control": "private, no-store, max-age=0" } }),
+      NextResponse.json({
+        checkout,
+        checkout_enabled: checkoutIsEnabled(),
+        required_mode: requiredCheckoutMode(),
+      }, { headers: { "Cache-Control": "private, no-store, max-age=0" } }),
       result.token,
     );
   } catch {
@@ -89,9 +101,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!originIsAllowed(request)) return jsonError(403, "origin_forbidden", "Origem não autorizada.");
-  const mode = process.env.WC_CHECKOUT_MODE;
-  const requiredMode = process.env.VERCEL_ENV === "production" ? "live" : "sandbox";
-  if (mode !== requiredMode) {
+  if (!checkoutIsEnabled()) {
     return jsonError(503, "checkout_mode_not_configured", "O ambiente de pagamento ainda não foi habilitado para este deployment.");
   }
 
