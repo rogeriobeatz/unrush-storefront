@@ -160,6 +160,7 @@ export default function CheckoutPageClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [checkoutEnabled, setCheckoutEnabled] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -176,6 +177,7 @@ export default function CheckoutPageClient() {
         return;
       }
       const data = checkoutPayload.checkout as Checkout;
+      setCheckoutEnabled(Boolean(checkoutPayload.checkout_enabled));
       setBilling(fromAddress(data.billing_address));
       setShipping(fromAddress(data.shipping_address));
       setCart(nextCart);
@@ -201,7 +203,7 @@ export default function CheckoutPageClient() {
     })));
   }
 
-  const paymentAvailable = Boolean(cart?.payment_methods?.includes(PAYMENT_PRO));
+  const paymentAvailable = checkoutEnabled && Boolean(cart?.payment_methods?.includes(PAYMENT_PRO));
   const chosenRate = rates.find((entry) => String(entry.packageId) + "|" + entry.rate.rate_id === selectedRate);
   const formattedDocument = useMemo(() => {
     const d = documentValue(document);
@@ -433,7 +435,7 @@ export default function CheckoutPageClient() {
                       <span><strong>Mercado Pago — Checkout Pro</strong><small>Pagamento seguro no ambiente do Mercado Pago. Pix, cartão e outros métodos dependem da configuração da sua conta.</small></span>
                     </label>
                   ) : (
-                    <p className="unr-cart-alert">O método Checkout Pro não está disponível. Ative-o no WooCommerce para liberar a finalização.</p>
+                    <p className="unr-cart-alert">O pagamento ainda não foi habilitado neste ambiente. O Checkout Pro será liberado depois que o sandbox do Mercado Pago e o retorno dos pedidos forem testados.</p>
                   )}
                   <label className="unr-checkout-field unr-checkout-note"><span>Observações do pedido (opcional)</span><textarea rows={3} maxLength={500} value={note} onChange={(event)=>setNote(event.target.value)} /></label>
                 </section>
