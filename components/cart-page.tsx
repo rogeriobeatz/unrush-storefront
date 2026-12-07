@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { SiteFooter, SiteHeader } from "@/components/storefront-shared";
 
 type Money = {
@@ -18,6 +19,7 @@ type CartItem = {
   key: string;
   id: number;
   name: string;
+  permalink?: string;
   quantity: number;
   images?: { src: string; thumbnail?: string; alt?: string }[];
   variation?: { attribute: string; value: string }[];
@@ -98,7 +100,7 @@ export default function CartPageClient() {
     }
   }
 
-  async function applyCoupon(event: React.FormEvent<HTMLFormElement>) {
+  async function applyCoupon(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const code = coupon.trim();
     if (!code) return;
