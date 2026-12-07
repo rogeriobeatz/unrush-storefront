@@ -151,7 +151,7 @@
 
 ### Fase 6 — Aceite e operação
 
-- [x] Executar testes automatizados de variação, carrinho, checkout, endereços e validação fiscal; CI completo aprovado no run `47732516670` (10 de 10 etapas concluídas com sucesso).
+- [x] Executar testes automatizados de variação, carrinho, checkout, endereços e validação fiscal; CI completo aprovado no run `47733041329` (10 etapas concluídas com sucesso).
 - [ ] Executar QA manual em 360, 390, 768, 1024 e 1440 px; teclado, foco, leitores de tela e reduced motion.
 - [ ] Validar SEO, redirecionamentos, canonical e páginas indexáveis.
 - [ ] Adicionar monitoramento para add-to-cart, falhas Cart-Token, frete, checkout, gateway, webhook, redirects e latência.
@@ -172,8 +172,8 @@
 - O total do pedido é lido do carrinho WooCommerce no servidor; o navegador não define o valor cobrado.
 - CPF/CNPJ modelado como `additional_fields` do pedido; número e bairro como campos dos endereços.
 - Validação CPF/CNPJ inclui formato alfanumérico do CNPJ. Ponte PHP está versionada em `wordpress/unrush-headless-checkout-fields.php`.
-- O preview Vercel atual está READY no commit `54f5cb4b30464297cb0f52405d6f78e88be4c533`; `/carrinho`, `/checkout`, `/api/cart` e `/api/checkout` responderam HTTP 200. Aliases antigos `/shop` e `/product/camiseta-honda-nsx` resolveram para `/loja` e `/produto/camiseta-honda-nsx`.
-- CI completo aprovado no run `47732215076`: audit, lint, testes, TypeScript e build.
+- O preview Vercel está READY no branch; `/carrinho`, `/checkout`, `/api/cart` e `/api/checkout` responderam HTTP 200. Aliases antigos `/shop` e `/product/camiseta-honda-nsx` resolveram para `/loja` e `/produto/camiseta-honda-nsx`.
+- CI completo aprovado no run `47733041329`: audit, lint, testes, TypeScript e build.
 - Preview Vercel READY no commit `54f5cb4b30464297cb0f52405d6f78e88be4c533`; `GET /carrinho`, `/checkout`, `/api/cart` e `/api/checkout` responderam HTTP 200. `/shop` e `/product/camiseta-honda-nsx` resolveram para as rotas headless.
 
 **Ainda não aplicado/validado**
@@ -217,3 +217,6 @@
 | 06/12/2026 | CI final do lote headless | GitHub Actions run `47732516670`: instalação, audit, lint, testes, TypeScript e build | Aprovado |
 
 | 06/12/2026 | Smoke test real da Store API | Workflow `47733033766`: NSX P global `pa_tamanho` e Orbital P custom `Tamanho` passaram em add/update/remove com Cart-Token anônimo; cleanup executado; zero pedidos/pagamentos | Aprovado |
+
+| 06/12/2026 | Smoke test de variações na Store API | Workflow `47733033766`: NSX parent 2558 → variação 2564 (P global) e Orbital parent 2480 → variação 2524 (P custom); add/update/remove; carrinho limpo | Aprovado; sem pedidos/pagamentos |
+| 06/12/2026 | CI headless após smoke test | Workflow `47733041329`: npm ci, audit, lint, testes, typecheck e build | Aprovado |
