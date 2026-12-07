@@ -44,8 +44,25 @@ async function addAndVerify(testCase) {
     variation: [{ attribute: testCase.attribute, value: testCase.value }],
   });
   currentCart = added;
-  const item = (added.items || []).find((candidate) => Number(candidate.id) === testCase.productId);
-  if (!item) throw new Error(testCase.name + ": product missing from returned cart.");
+  const returnedItems = Array.isArray(added?.items) ? added.items : [];
+  const item = returnedItems.find((candidate) =>
+    [candidate.id, candidate.parent_id, candidate.product_id, candidate.variation_id]
+      .some((value) => Number(value) === testCase.productId)
+  );
+  if (!item) {
+    const summary = returnedItems.map((candidate) => ({
+      id: candidate.id,
+      parent_id: candidate.parent_id,
+      product_id: candidate.product_id,
+      variation_id: candidate.variation_id,
+      name: candidate.name,
+      quantity: candidate.quantity,
+      variation: candidate.variation,
+      key: candidate.key,
+    }));
+    throw new Error(testCase.name + ": parent product not found in Store API cart response. " +
+      JSON.stringify({ responseKeys: Object.keys(added || {}), items_count: added?.items_count, returnedItems: summary }));
+  }
   if (Number(item.quantity) !== 1 || Number(added.items_count) !== 1) {
     throw new Error(testCase.name + ": unexpected quantity/items_count after add.");
   }
