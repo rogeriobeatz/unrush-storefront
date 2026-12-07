@@ -115,8 +115,11 @@ export async function POST(request: NextRequest) {
     }
 
     const payload = buildCheckoutPayload(input, cart.payment_methods || []);
-    if ("error" in payload) {
+    if ("error" in payload && typeof payload.error === "string") {
       return applyToken(jsonError(400, payload.error, "Confira os dados de entrega e a forma de pagamento."), cartResult.token);
+    }
+    if (!("body" in payload)) {
+      return applyToken(jsonError(400, "invalid_checkout_payload", "Confira os dados de entrega e a forma de pagamento."), cartResult.token);
     }
 
     const result = await wooRequest("/checkout", "POST", payload.body);
