@@ -134,3 +134,18 @@ test("checkout rejects invalid or mismatched CPF/CNPJ values", () => {
     payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
   }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_billing_document");
 });
+
+
+test("payment redirect accepts only HTTPS Mercado Pago destinations", () => {
+  const safe = (url) => sanitizeCheckout({
+    payment_result: { redirect_url: url },
+  }).payment_result.redirect_url;
+  assert.equal(safe("https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=abc"), "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=abc");
+  assert.equal(safe("https://sandbox.mercadopago.com.br/checkout/v1/redirect"), "https://sandbox.mercadopago.com.br/checkout/v1/redirect");
+  assert.equal(safe("https://mercadopago.com/checkout"), "https://mercadopago.com/checkout");
+  assert.equal(safe("http://www.mercadopago.com.br/checkout"), "");
+  assert.equal(safe("https://mercadopago.com.br.attacker.example/checkout"), "");
+  assert.equal(safe("https://attacker.example/?next=mercadopago.com.br"), "");
+  assert.equal(safe("https://user:pass@mercadopago.com.br/checkout"), "");
+  assert.equal(safe("https://mercadopago.com.br:8443/checkout"), "");
+});
