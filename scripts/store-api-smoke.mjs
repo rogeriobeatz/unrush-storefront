@@ -114,6 +114,7 @@ async function verifyShippingQuote() {
   ];
   const probes = [];
   let selectedRate = null;
+  let selectedDestination = null;
 
   for (const destination of destinations) {
     const address = {
@@ -149,13 +150,32 @@ async function verifyShippingQuote() {
       packageCount: packages.length,
       rates: rates.map((rate) => ({ name: rate.name, rateId: rate.rateId, price: rate.price })),
     });
-    if (rates.length && !selectedRate) selectedRate = rates[0];
+    if (rates.length && !selectedRate) {
+      selectedRate = rates[0];
+      selectedDestination = destination;
+    }
   }
 
   if (!selectedRate) {
     throw new Error("No shipping methods returned for all test destinations: " + JSON.stringify(probes));
   }
 
+  const selectedAddress = {
+    first_name: "UNRUSH",
+    last_name: "TESTE",
+    address_1: "Rua de Teste",
+    address_2: "",
+    city: selectedDestination.city,
+    state: selectedDestination.state,
+    postcode: selectedDestination.postalCode,
+    country: "BR",
+    email: "store-api-smoke@example.test",
+    phone: "41999999999",
+  };
+  await request("/cart/update-customer", "POST", {
+    billing_address: selectedAddress,
+    shipping_address: selectedAddress,
+  });
   const selected = await request("/cart/select-shipping-rate", "POST", {
     package_id: selectedRate.packageId,
     rate_id: selectedRate.rateId,
@@ -172,10 +192,13 @@ async function verifyShippingQuote() {
   const cleanCart = await request("/cart");
   if (Number(cleanCart.items_count) !== 0) throw new Error("Shipping test: cleanup failed.");
 
+  const shippingTotal = Number(selected.totals?.total_shipping ?? 0);
   return {
     destinations: probes,
+    selectedDestination,
     selectedRate: { rateId: selectedRate.rateId, name: selectedRate.name, price: selectedRate.price },
     selectionConfirmed: confirmed,
+    shippingTotal,
     cleanup: "passed",
   };
 }
