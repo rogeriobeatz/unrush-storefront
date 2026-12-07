@@ -1,0 +1,145 @@
+import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
+import { getCartTokenMaxAge } from "@/lib/cart-token";
+import { buildCheckoutPayload, sanitizeCheckout } from "@/lib/store-api-checkout";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const CART_COOKIE = "unrush_cart_token";
+
+function storeApiBase() {
+  const configured = process.env.WC_URL || process.env.NEXT_PUBLIC_WC_URL;
+  if (!configured) throw new Error("WooCommerce Store API URL is not configured.");
+  const base = configured.replace(/\/$/, "");
+  return base.endsWith("/wp-json/wc/store/v1") ? base : base + "/wp-json/wc/store/v1";
+}
+
+function originIsAllowed(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== request.nextUrl.origin) return false;
+  return request.headers.get("sec-fetch-site") !== "cross-site";
+}
+
+function jsonError(status: number, code: string, message: string, details?: unknown) {
+  return NextResponse.json({ error: code, message, ...(details ? { details } : {}) }, {
+    status,
+    headers: { "Cache-Control": "private, no-store, max-age=0" },
+  });
+}
+
+async function wooRequest(path: string, method: "GET" | "POST", body?: unknown) {
+  const token = (await cookies()).get(CART_COOKIE)?.value;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (token) headers["Cart-Token"] = token;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const response = await fetch(storeApiBase() + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+    redirect: "error",
+  });
+  const raw = await response.text();
+  let payload: unknown = null;
+  try { payload = raw ? JSON.parse(raw) : null; } catch { payload = null; }
+  return { response, payload, token: response.headers.get("Cart-Token") };
+}
+
+function applyToken(response: NextResponse, token: string | null) {
+  if (token) {
+    const maxAge = getCartTokenMaxAge(token);
+    response.cookies.set(CART_COOKIE, maxAge > 0 ? token : "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge,
+    });
+  }
+  return response;
+}
+
+function upstreamMessage(payload: unknown, fallback: string) {
+  if (payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string") {
+    return payload.message.slice(0, 400);
+  }
+  return fallback;
+}
+
+export async function GET(request: NextRequest) {
+  if (!originIsAllowed(request)) return jsonError(403, "origin_forbidden", "Origem não autorizada.");
+  try {
+    const result = await wooRequest("/checkout", "GET");
+    const checkout = result.response.ok ? sanitizeCheckout(result.payload) : null;
+    if (!checkout) {
+      return applyToken(
+        jsonError(result.response.status || 502, "checkout_unavailable", upstreamMessage(result.payload, "Não foi possível carregar os dados de entrega.")),
+        result.token,
+      );
+    }
+    return applyToken(
+      NextResponse.json({ checkout }, { headers: { "Cache-Control": "private, no-store, max-age=0" } }),
+      result.token,
+    );
+  } catch {
+    return jsonError(502, "woocommerce_unavailable", "O serviço de checkout está temporariamente indisponível.");
+  }
+}
+
+export async function POST(request: NextRequest) {
+  if (!originIsAllowed(request)) return jsonError(403, "origin_forbidden", "Origem não autorizada.");
+  const mode = process.env.WC_CHECKOUT_MODE;
+  const requiredMode = process.env.VERCEL_ENV === "production" ? "live" : "sandbox";
+  if (mode !== requiredMode) {
+    return jsonError(503, "checkout_mode_not_configured", "O ambiente de pagamento ainda não foi habilitado para este deployment.");
+  }
+
+  let input: unknown;
+  try {
+    const rawBody = await request.text();
+    if (rawBody.length > 32_768) return jsonError(413, "payload_too_large", "Requisição muito grande.");
+    input = JSON.parse(rawBody);
+  } catch {
+    return jsonError(400, "invalid_json", "O corpo da requisição deve ser JSON válido.");
+  }
+
+  try {
+    const cartResult = await wooRequest("/cart", "GET");
+    if (!cartResult.response.ok || !cartResult.payload || typeof cartResult.payload !== "object") {
+      return applyToken(jsonError(502, "cart_unavailable", "Não foi possível validar o carrinho antes do pagamento."), cartResult.token);
+    }
+    const cart = cartResult.payload as { items_count?: number; totals?: { total_price?: string }; payment_methods?: string[] };
+    if (!Number(cart.items_count || 0)) {
+      return applyToken(jsonError(409, "empty_cart", "Seu carrinho está vazio."), cartResult.token);
+    }
+
+    const payload = buildCheckoutPayload(input, cart.payment_methods || []);
+    if ("error" in payload) {
+      return applyToken(jsonError(400, payload.error, "Confira os dados de entrega e a forma de pagamento."), cartResult.token);
+    }
+
+    const result = await wooRequest("/checkout", "POST", payload.body);
+    const checkout = result.response.ok ? sanitizeCheckout(result.payload) : null;
+    if (!checkout) {
+      const code = result.payload && typeof result.payload === "object" && "code" in result.payload && typeof result.payload.code === "string"
+        ? result.payload.code
+        : "checkout_rejected";
+      const status = result.response.status || 502;
+      return applyToken(
+        jsonError(status, code, upstreamMessage(result.payload, "O WooCommerce não conseguiu processar o pedido.")),
+        result.token || cartResult.token,
+      );
+    }
+
+    return applyToken(
+      NextResponse.json({ checkout }, {
+        status: result.response.status,
+        headers: { "Cache-Control": "private, no-store, max-age=0" },
+      }),
+      result.token || cartResult.token,
+    );
+  } catch {
+    return jsonError(502, "woocommerce_unavailable", "Não foi possível comunicar com o WooCommerce.");
+  }
+}
