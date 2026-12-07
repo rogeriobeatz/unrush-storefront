@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import checkout from "../lib/store-api-checkout.js";
 
-const { PAYMENT_METHOD_CHECKOUT_PRO, buildCheckoutPayload, sanitizeCheckout } = checkout;
+const { PAYMENT_METHOD_CHECKOUT_PRO, isValidCpfCnpj, buildCheckoutPayload, sanitizeCheckout } = checkout;
 const address = {
   first_name: "Joao",
   last_name: "Silva",
@@ -108,4 +108,19 @@ test("checkout ignores extension namespaces that are not explicitly supported", 
   }, [PAYMENT_METHOD_CHECKOUT_PRO]);
   assert.deepEqual(Object.keys(result.body.extensions), ["woo_better_phone"]);
   assert.deepEqual(result.body.extensions.woo_better_phone, { billing_phone: "41999999999" });
+});
+
+test("CPF and alphanumeric CNPJ use their check digits", () => {
+  assert.equal(isValidCpfCnpj("529.982.247-25"), true);
+  assert.equal(isValidCpfCnpj("12.ABC.345/01DE-35"), true);
+  assert.equal(isValidCpfCnpj("111.111.111-11"), false);
+  assert.equal(isValidCpfCnpj("12.ABC.345/01DE-36"), false);
+});
+
+test("checkout rejects invalid or mismatched CPF/CNPJ values", () => {
+  const bad = { ...address, "unrush/document": "11111111111" };
+  assert.equal(buildCheckoutPayload({
+    billing_address: bad, shipping_address: bad,
+    payment_method: PAYMENT_METHOD_CHECKOUT_PRO, expected_total: "7990",
+  }, [PAYMENT_METHOD_CHECKOUT_PRO]).error, "invalid_billing_document");
 });
