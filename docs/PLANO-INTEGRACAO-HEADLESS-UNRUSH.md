@@ -1,7 +1,7 @@
 # UNRUSH — Plano de integração headless e retirada segura da loja duplicada
 
-**Atualizado em:** 06/12/2026  
-**Estado geral:** EM EXECUÇÃO — produção preservada  
+**Atualizado em:** 06/12/2026 — execução headless  
+**Estado geral:** CARRINHO E CHECKOUT HEADLESS IMPLEMENTADOS NO FRONTEND; integração WordPress/pagamento em validação  
 **Repositório:** https://github.com/rogeriobeatz/unrush-storefront  
 **Branch:** `ux/product-card-and-pdp-cleanup`  
 **PR de trabalho:** https://github.com/rogeriobeatz/unrush-storefront/pull/2  
@@ -15,7 +15,8 @@
 - Next.js funciona como BFF para operações de carrinho/checkout. O navegador não recebe chaves administrativas nem conversa diretamente com endpoints privados.
 - WooCommerce continua calculando preço, impostos, descontos, frete, disponibilidade comercial, pedido e status de pagamento.
 - A sessão headless usa Cart-Token protegido por cookie HttpOnly, Secure e SameSite no domínio do storefront.
-- Nenhuma alteração de DNS, exclusão de páginas operacionais ou troca de gateway faz parte do corte inicial.
+- A decisão arquitetural está tomada: Next.js será a única loja pública; WooCommerce permanece como motor comercial e administrativo.
+- Os redirects e a retirada da navegação duplicada fazem parte do corte. Páginas técnicas do WooCommerce podem continuar existindo internamente.
 
 ## Regras de segurança e operação
 
@@ -87,14 +88,22 @@
 - [x] Comparar payloads com produtos reais: NSX 2558 usa `pa_tamanho` com slugs minúsculos; Orbital 2480 usa atributo personalizado `Tamanho` com valores maiúsculos.
 - [ ] Testar persistência com o mesmo cookie em requisições sucessivas, reload e nova aba; o fetcher Vercel atual não mantém cookies entre chamadas.
 - [ ] Testar mutations contra um staging isolado; nenhum POST de carrinho foi enviado à loja real.
-- [ ] Integrar PDP e UI do carrinho ao BFF somente no corte conjunto com checkout headless.
-- [ ] Construir carrinho React com estados vazio, carregando, erro, sessão expirada e alteração em andamento.
-- [ ] Validar prevenção de double-submit e mensagens para erros 400/401/403/409/5xx.
-- [ ] Confirmar preço, desconto, totais e dados de item vindos do WooCommerce, sem cálculo duplicado em React.
+- [x] Integrar PDP: a seleção de tamanho envia o ID do produto pai e o atributo escolhido ao BFF, não mais a URL clássica.
+- [x] Construir carrinho React com estados vazio, carregando e erro; item, tamanho, preço, quantidade e subtotal.
+- [x] Implementar atualização de quantidade, remoção e aplicar/remover cupom.
+- [x] Mostrar contador de itens no header e sincronizar atualizações entre PDP/carrinho.
+- [x] Validar ações, limitar quantidades e manter preços/totais sob autoridade do WooCommerce.
+- [x] Aplicar no-store, verificação same-origin e Cart-Token HttpOnly/Secure/SameSite.
+- [ ] Testar persistência de sessão em navegador com reload, nova aba e sessões isoladas.
+- [ ] Executar mutations de carrinho em ambiente isolado WooCommerce.
 
 ### Fase 3 — Endereço e frete
 
-- [ ] Implementar atualização de endereço por CEP e dados brasileiros requeridos.
+- [x] Construir formulário brasileiro com CPF/CNPJ, telefone, CEP, rua, número, bairro, complemento, cidade e estado.
+- [x] Implementar atualização de billing/shipping address via Store API.
+- [x] Implementar seleção de frete por package_id/rate_id via Store API.
+- [x] Mostrar as cotações retornadas pelo WooCommerce sem recalcular frete no frontend.
+- [x] Separar CPF/CNPJ como campo do pedido e número/bairro como campos de endereço.
 - [x] Inspecionar código ativo de Melhor Envio, Shipping Simulator e Campos Checkout Brasileiro; registrar a superfície de integração.
 - [x] Confirmar versões ativas: Melhor Envio 3.0.8; Shipping Simulator 3.0.6; Campos Checkout Brasileiro 5.2.6.
 - [x] Confirmar estaticamente que o Melhor Envio registra `WC_Shipping_Method` e calcula com CEP de origem/destino e itens do carrinho.
@@ -108,12 +117,17 @@
 ### Fase 4 — Checkout e pagamento headless
 
 - [x] Inspecionar código do Mercado Pago 8.11.0: registra métodos de pagamento para WooCommerce Blocks, scripts de gateway e callbacks AJAX próprios para 3DS.
-- [ ] Confirmar compatibilidade do Mercado Pago com o endpoint Store API Checkout em um fluxo headless de verdade; suporte a Blocks não prova compatibilidade com um frontend React customizado.
-- [ ] Mapear campos obrigatórios do checkout brasileiro (CPF/CNPJ, telefone, endereço e campos dos plugins).
-- [ ] Implementar checkout server-mediated sem expor credenciais administrativas.
-- [ ] Testar cada método habilitado separadamente: Pix, cartão, boleto, Mercado Parcelado e Checkout Pro, conforme suporte real do plugin.
-- [ ] Validar `expected_total`, criação do pedido, redirecionamento/retorno, webhook/IPN, status aprovado/pendente/rejeitado/cancelado, e-mail e estorno.
-- [ ] Validar retorno à loja sem duplicar pedido ou pagamento.
+- [x] Implementar BFF GET/POST do checkout, usando o Cart-Token do mesmo carrinho.
+- [x] Inicializar a sessão do carrinho antes do GET /checkout e encaminhar o token retornado na mesma requisição, evitando 401 na primeira visita.
+- [x] Criar tela React de entrega/pagamento e restringir a primeira integração ao Checkout Pro quando disponível.
+- [x] Substituir expected_total pelo total mais recente do carrinho lido no servidor.
+- [x] Validar CPF e CNPJ (inclusive formato alfanumérico) e limitar namespaces de extensões permitidos.
+- [x] Bloquear POST de pagamento até WC_CHECKOUT_MODE corresponder ao ambiente: sandbox no preview e live em produção. A variável não está configurada; o pagamento segue bloqueado.
+- [x] Versionar a ponte PHP em wordpress/unrush-headless-checkout-fields.php para registrar CPF/CNPJ como campo do pedido e número/bairro como campos de endereço.
+- [ ] Aplicar a ponte PHP no WordPress; WPVibe atingiu o limite diário antes de confirmar gravação/inclusão no draft theme.
+- [ ] Confirmar compatibilidade real do Mercado Pago Store API Checkout Pro em ambiente de teste.
+- [ ] Configurar o gateway no sandbox e WC_CHECKOUT_MODE=sandbox apenas no Preview.
+- [ ] Validar retorno à loja, webhooks/IPN, status aprovado/pendente/rejeitado/cancelado, e-mail e estorno.
 
 ### Fase 5 — Redirects do backend e retirada das páginas duplicadas
 
@@ -125,15 +139,17 @@
 - [ ] Redirecionar a raiz pública de `wp.unrush.com.br` para `https://unrush.com.br/`.
 - [ ] Redirecionar `/shop/` para `https://unrush.com.br/loja`.
 - [ ] Redirecionar `/product/{slug}/` para `https://unrush.com.br/produto/{slug}`.
-- [ ] Após validação do carrinho headless, redirecionar `/cart/` para `https://unrush.com.br/carrinho`.
-- [ ] Após validação do checkout/pagamentos, redirecionar `/checkout/` para `https://unrush.com.br/checkout`.
+- [ ] Depois de testar sessão e carrinho, redirecionar /cart/ para https://unrush.com.br/carrinho.
+- [ ] Depois de testar pagamento e confirmação, redirecionar /checkout/ e os endpoints de retorno para o domínio principal.
+- [ ] Preservar wc-api, callbacks, webhooks/IPN, REST/Store API e endpoints de pedido usados pelos gateways.
 - [ ] Preservar `/my-account/`, endpoints de pedido, callbacks, Store API, REST API, administração e mídia até existir substituto específico.
 - [ ] Só então retirar páginas públicas realmente sem uso. Não excluir páginas técnicas ainda atribuídas ao WooCommerce.
 - [ ] Não remover wishlist, páginas de suporte ou conteúdo institucional sem decisão de produto e destino equivalente.
 
 ### Fase 6 — Aceite e operação
 
-- [ ] Executar testes automatizados de variação, carrinho, rotas e contratos de API.
+- [x] Executar testes automatizados de variação, carrinho, checkout, endereços e validação fiscal; CI anterior aprovado no run 47732177401.
+- [ ] Confirmar o CI do ajuste mais recente de Cart-Token no run 47732397961.
 - [ ] Executar QA manual em 360, 390, 768, 1024 e 1440 px; teclado, foco, leitores de tela e reduced motion.
 - [ ] Validar SEO, redirecionamentos, canonical e páginas indexáveis.
 - [ ] Adicionar monitoramento para add-to-cart, falhas Cart-Token, frete, checkout, gateway, webhook, redirects e latência.
