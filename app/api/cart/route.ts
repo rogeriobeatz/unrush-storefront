@@ -100,7 +100,12 @@ export async function POST(request: NextRequest) {
   }
 
   const action = buildCartAction(input);
-  if ("error" in action) return jsonError(400, action.error, "Ação de carrinho inválida.");
+  if ("error" in action && typeof action.error === "string") {
+    return jsonError(400, action.error, "Ação de carrinho inválida.");
+  }
+  if (!("path" in action) || typeof action.path !== "string" || !("body" in action)) {
+    return jsonError(400, "invalid_action", "Ação de carrinho inválida.");
+  }
   try {
     const result = await forwardToWoo(action.path, "POST", action.body);
     const cart = result.response.ok ? sanitizeCart(result.payload) : null;
