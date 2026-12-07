@@ -185,7 +185,7 @@
 - Não foi criado pedido nem processado pagamento.
 - O projeto Vercel não tem `WC_CHECKOUT_MODE`; por isso o POST de pagamento fica bloqueado. Não configurar `sandbox` sem confirmar que o gateway WooCommerce está efetivamente em modo de teste.
 - Não há staging WooCommerce conectado nem credenciais sandbox comprovadas.
-- Cotações e seleção de frete foram testadas em runtime via Store API para cinco CEPs; Curitiba 80010-000 retornou Loggi Express R$ 11,21, com seleção confirmada e total_shipping=1121. Ainda falta atribuir cada método ao plugin de origem e conferir eventual sobreposição entre Melhor Envio e Shipping Simulator.
+- Cotações e seleção de frete testadas em runtime via Store API para cinco CEPs. Curitiba 80010-000 retornou Loggi Express R$ 11,21; a seleção foi confirmada e `total_shipping=1121`. Falta atribuir cada método ao plugin de origem e conferir sobreposição entre Melhor Envio e Shipping Simulator.
 - Retorno do Mercado Pago, callback/webhook/IPN, status do pedido e página de confirmação headless ainda precisam ser validados.
 
 **Próximos gates para concluir a loja**
@@ -224,3 +224,6 @@
 | 06/12/2026 | CI headless após smoke test | Workflow `47733041329`: npm ci, audit, lint, testes, typecheck e build | Aprovado |
 
 | 06/12/2026 | Smoke test de frete | Workflow `47733444189`: cotações Store API em cinco CEPs, seleção Loggi Express em Curitiba 80010-000, `selected=true`, `total_shipping=1121`, cleanup concluído | Aprovado; origem de cada método ainda a identificar |
+
+| 06/12/2026 | Smoke test de frete Store API | Workflow `47733444189`: cinco CEPs com cotações; Loggi Express Curitiba 80010-000 selecionada; `total_shipping=1121`; cleanup concluído | Aprovado |
+| 06/12/2026 | CI após smoke test de frete | GitHub Actions run `47733541977`: instalação, audit, lint, testes, TypeScript e build | Aprovado |
