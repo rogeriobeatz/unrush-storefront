@@ -111,7 +111,11 @@
 
 ### Fase 5 — Redirects do backend e retirada das páginas duplicadas
 
-- [ ] Publicar regras WP somente depois do staging e backup confirmado.
+- [x] Preparar no tema filho de rascunho regras WP para raiz, loja e produto, sem ativar em produção.
+- [x] Excluir do escopo dos redirects as rotas de administração, REST, AJAX, cron, preview e callbacks `wc-api`/`wc-ajax`.
+- [x] Carregar o arquivo de redirects pelo `functions.php` do tema de rascunho.
+- [x] Conferir que o preview do tema carrega raiz, carrinho, checkout e conta sem erro fatal.
+- [ ] Publicar regras WP somente depois do staging, backup confirmado, revisão do preview completo e aprovação de ativação.
 - [ ] Redirecionar a raiz pública de `wp.unrush.com.br` para `https://unrush.com.br/`.
 - [ ] Redirecionar `/shop/` para `https://unrush.com.br/loja`.
 - [ ] Redirecionar `/product/{slug}/` para `https://unrush.com.br/produto/{slug}`.
@@ -144,6 +148,8 @@
 
 **Não feito (intencionalmente)**
 - Nenhuma página foi excluída ou colocada em rascunho.
+- O arquivo `unrush-headless-redirects.php` foi preparado e incluído somente no tema de rascunho `zanna-child-wpvibe-draft`; não está ativo na produção.
+- O preview do tema WPVibe carregou raiz, carrinho, checkout e conta sem erro fatal; o próprio parâmetro de preview desativa os redirects para permitir inspeção.
 - Nenhum plugin foi instalado/desativado/atualizado.
 - Nenhuma opção comercial, pagamento, frete ou produto foi alterada.
 - Nenhum pedido/pagamento de produção foi criado.
@@ -159,5 +165,6 @@
 | 06/12/2026 | Inventário WordPress | REST `/wp/v2/pages`; WP-CLI opções WooCommerce e plugins; `/product/{slug}/` observado na Store API | Validado |
 | 06/12/2026 | Redirects legados no storefront | `next.config.ts`; preview Vercel READY; aliases `/shop` e `/product/:slug` resolvidos para os destinos esperados | Destinos validados; código 308 bruto pendente |
 | 06/12/2026 | Exclusão de páginas | Não realizada; páginas estão vinculadas a WooCommerce, suporte ou plugin | Preservadas por segurança |
+| 06/12/2026 | Redirects WordPress | `unrush-headless-redirects.php` + include em `functions.php` no draft `zanna-child-wpvibe-draft`; preview renderiza sem fatal | Preparado em rascunho; publicação pendente |
 
 | 06/12/2026 | BFF do carrinho | `app/api/cart/route.ts`, `lib/store-api-cart.js`, `test/store-api-cart.test.mjs`; CI run `47728734431`; preview GET 200 + cookie seguro | Implementado e build/teste validados; mutações aguardam staging |
