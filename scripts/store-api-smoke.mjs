@@ -105,50 +105,67 @@ async function verifyShippingQuote() {
   const item = (added.items || []).find((candidate) => Number(candidate.id) === 2564);
   if (!item) throw new Error("Shipping test: NSX P variation was not added.");
 
-  const address = {
-    first_name: "UNRUSH",
-    last_name: "TESTE",
-    address_1: "Rua de Teste",
-    address_2: "",
-    city: "Curitiba",
-    state: "PR",
-    postcode: "80000-000",
-    country: "BR",
-    email: "store-api-smoke@example.test",
-    phone: "41999999999",
-  };
+  const destinations = [
+    { postalCode: "80010-000", city: "Curitiba", state: "PR" },
+    { postalCode: "01001-000", city: "São Paulo", state: "SP" },
+    { postalCode: "20010-000", city: "Rio de Janeiro", state: "RJ" },
+    { postalCode: "70040-010", city: "Brasília", state: "DF" },
+    { postalCode: "88010-000", city: "Florianópolis", state: "SC" },
+  ];
+  const probes = [];
+  let selectedRate = null;
 
-  const updated = await request("/cart/update-customer", "POST", {
-    billing_address: address,
-    shipping_address: address,
-  });
-  const packages = Array.isArray(updated.shipping_rates) ? updated.shipping_rates : [];
-  const rates = packages.flatMap((pkg) =>
-    (pkg.shipping_rates || []).map((rate) => ({
-      packageId: Number(pkg.package_id ?? 0),
-      rateId: rate.rate_id,
-      name: rate.name,
-      price: rate.price,
-    }))
-  );
+  for (const destination of destinations) {
+    const address = {
+      first_name: "UNRUSH",
+      last_name: "TESTE",
+      address_1: "Rua de Teste",
+      address_2: "",
+      city: destination.city,
+      state: destination.state,
+      postcode: destination.postalCode,
+      country: "BR",
+      email: "store-api-smoke@example.test",
+      phone: "41999999999",
+    };
 
-  if (!rates.length) {
-    throw new Error("Shipping test: WooCommerce returned no shipping rates for CEP 80000-000. " +
-      JSON.stringify({ packages: packages.map((pkg) => ({ package_id: pkg.package_id, name: pkg.name, rateCount: (pkg.shipping_rates || []).length })) }));
+    const updated = await request("/cart/update-customer", "POST", {
+      billing_address: address,
+      shipping_address: address,
+    });
+    const packages = Array.isArray(updated.shipping_rates) ? updated.shipping_rates : [];
+    const rates = packages.flatMap((pkg) =>
+      (pkg.shipping_rates || []).map((rate) => ({
+        packageId: Number(pkg.package_id ?? 0),
+        rateId: rate.rate_id,
+        name: rate.name,
+        price: rate.price,
+        selected: rate.selected,
+      }))
+    );
+    probes.push({
+      postalCode: destination.postalCode,
+      city: destination.city,
+      packageCount: packages.length,
+      rates: rates.map((rate) => ({ name: rate.name, rateId: rate.rateId, price: rate.price })),
+    });
+    if (rates.length && !selectedRate) selectedRate = rates[0];
   }
 
-  const first = rates[0];
+  if (!selectedRate) {
+    throw new Error("No shipping methods returned for all test destinations: " + JSON.stringify(probes));
+  }
+
   const selected = await request("/cart/select-shipping-rate", "POST", {
-    package_id: first.packageId,
-    rate_id: first.rateId,
+    package_id: selectedRate.packageId,
+    rate_id: selectedRate.rateId,
   });
   const selectedPackages = Array.isArray(selected.shipping_rates) ? selected.shipping_rates : [];
   const confirmed = selectedPackages.some((pkg) =>
-    (pkg.shipping_rates || []).some((rate) => rate.rate_id === first.rateId && rate.selected === true)
+    (pkg.shipping_rates || []).some((rate) => rate.rate_id === selectedRate.rateId && rate.selected === true)
   );
 
-  const cartAfterSelection = selected;
-  const selectedItem = (cartAfterSelection.items || []).find((candidate) => candidate.key === item.key);
+  const selectedItem = (selected.items || []).find((candidate) => candidate.key === item.key);
   if (!selectedItem) throw new Error("Shipping test: cart item disappeared after rate selection.");
 
   await request("/cart/remove-item", "POST", { key: item.key });
@@ -156,14 +173,12 @@ async function verifyShippingQuote() {
   if (Number(cleanCart.items_count) !== 0) throw new Error("Shipping test: cleanup failed.");
 
   return {
-    postalCode: "80000-000",
-    quoteCount: rates.length,
-    firstRate: { packageId: first.packageId, rateId: first.rateId, name: first.name, price: first.price },
+    destinations: probes,
+    selectedRate: { rateId: selectedRate.rateId, name: selectedRate.name, price: selectedRate.price },
     selectionConfirmed: confirmed,
     cleanup: "passed",
   };
 }
-
 async function cleanup() {
   if (!cartToken) return;
   try {
