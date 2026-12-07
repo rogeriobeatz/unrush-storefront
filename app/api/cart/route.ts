@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { buildCartAction, sanitizeCart } from "@/lib/store-api-cart";
+import { getCartTokenMaxAge } from "@/lib/cart-token";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const CART_COOKIE = "unrush_cart_token";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
 function storeApiBase() {
   const configured = process.env.WC_URL || process.env.NEXT_PUBLIC_WC_URL;
@@ -60,12 +60,13 @@ async function forwardToWoo(path: string, method: "GET" | "POST", body?: unknown
 
 function attachCartCookie(response: NextResponse, token: string | null) {
   if (token) {
-    response.cookies.set(CART_COOKIE, token, {
+    const maxAge = getCartTokenMaxAge(token);
+    response.cookies.set(CART_COOKIE, maxAge > 0 ? token : "", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: COOKIE_MAX_AGE,
+      maxAge,
     });
   }
   return response;
