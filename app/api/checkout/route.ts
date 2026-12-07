@@ -36,8 +36,9 @@ function jsonError(status: number, code: string, message: string, details?: unkn
   });
 }
 
-async function wooRequest(path: string, method: "GET" | "POST", body?: unknown) {
-  const token = (await cookies()).get(CART_COOKIE)?.value;
+async function wooRequest(path: string, method: "GET" | "POST", body?: unknown, tokenOverride?: string | null) {
+  const cookieToken = (await cookies()).get(CART_COOKIE)?.value;
+  const token = tokenOverride ?? cookieToken;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers["Cart-Token"] = token;
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -78,12 +79,22 @@ function upstreamMessage(payload: unknown, fallback: string) {
 export async function GET(request: NextRequest) {
   if (!originIsAllowed(request)) return jsonError(403, "origin_forbidden", "Origem não autorizada.");
   try {
-    const result = await wooRequest("/checkout", "GET");
+    // Initialize/refresh the Woo cart session before asking for checkout data.
+    // The first call may mint a Cart-Token; the second call must use that token
+    // in the same server request instead of racing the browser's Set-Cookie.
+    const cartResult = await wooRequest("/cart", "GET");
+    if (!cartResult.response.ok) {
+      return applyToken(
+        jsonError(cartResult.response.status || 502, "cart_unavailable", upstreamMessage(cartResult.payload, "Não foi possível iniciar a sessão do carrinho.")),
+        cartResult.token,
+      );
+    }
+    const result = await wooRequest("/checkout", "GET", undefined, cartResult.token);
     const checkout = result.response.ok ? sanitizeCheckout(result.payload) : null;
     if (!checkout) {
       return applyToken(
         jsonError(result.response.status || 502, "checkout_unavailable", upstreamMessage(result.payload, "Não foi possível carregar os dados de entrega.")),
-        result.token,
+        result.token || cartResult.token,
       );
     }
     return applyToken(
@@ -92,7 +103,7 @@ export async function GET(request: NextRequest) {
         checkout_enabled: checkoutIsEnabled(),
         required_mode: requiredCheckoutMode(),
       }, { headers: { "Cache-Control": "private, no-store, max-age=0" } }),
-      result.token,
+      result.token || cartResult.token,
     );
   } catch {
     return jsonError(502, "woocommerce_unavailable", "O serviço de checkout está temporariamente indisponível.");
@@ -139,7 +150,7 @@ export async function POST(request: NextRequest) {
       return applyToken(jsonError(400, "invalid_checkout_payload", "Confira os dados de entrega e a forma de pagamento."), cartResult.token);
     }
 
-    const result = await wooRequest("/checkout", "POST", payload.body);
+    const result = await wooRequest("/checkout", "POST", payload.body, cartResult.token);
     const checkout = result.response.ok ? sanitizeCheckout(result.payload) : null;
     if (!checkout) {
       const code = result.payload && typeof result.payload === "object" && "code" in result.payload && typeof result.payload.code === "string"
