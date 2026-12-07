@@ -114,7 +114,14 @@ export async function POST(request: NextRequest) {
       return applyToken(jsonError(409, "empty_cart", "Seu carrinho está vazio."), cartResult.token);
     }
 
-    const payload = buildCheckoutPayload(input, cart.payment_methods || []);
+    const serverTotal = typeof cart.totals?.total_price === "string" ? cart.totals.total_price : "";
+    if (!/^[0-9]+$/.test(serverTotal)) {
+      return applyToken(jsonError(502, "invalid_server_total", "O WooCommerce não retornou um total válido para o pedido."), cartResult.token);
+    }
+    const trustedInput = input && typeof input === "object" && !Array.isArray(input)
+      ? { ...(input as Record<string, unknown>), expected_total: serverTotal }
+      : input;
+    const payload = buildCheckoutPayload(trustedInput, cart.payment_methods || []);
     if ("error" in payload && typeof payload.error === "string") {
       return applyToken(jsonError(400, payload.error, "Confira os dados de entrega e a forma de pagamento."), cartResult.token);
     }
