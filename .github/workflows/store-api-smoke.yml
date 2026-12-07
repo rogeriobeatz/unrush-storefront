@@ -1,0 +1,26 @@
+name: WooCommerce Store API cart smoke test
+
+on:
+  push:
+    branches:
+      - ux/product-card-and-pdp-cleanup
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: contains(github.event.head_commit.message, '[cart-smoke]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Run isolated anonymous cart smoke test
+        env:
+          WC_STORE_API_URL: https://wp.unrush.com.br/wp-json/wc/store/v1
+        run: node scripts/store-api-smoke.mjs

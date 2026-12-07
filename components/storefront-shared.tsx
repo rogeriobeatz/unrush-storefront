@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import {useRef,useState} from "react";
-import type {CSSProperties,PointerEvent,KeyboardEvent} from "react";
+import {useEffect,useRef,useState} from "react";
+import type {PointerEvent,KeyboardEvent} from "react";
 import type {StoreProduct} from "@/lib/woocommerce";
 import {formatPrice,stripHtml} from "@/lib/woocommerce";
 
@@ -22,6 +22,25 @@ export function Brand({invert=false}:{invert?:boolean}) {
 }
 export function SiteHeader() {
  const [searchOpen,setSearchOpen]=useState(false),[menuOpen,setMenuOpen]=useState(false),[term,setTerm]=useState("");
+ const [cartCount,setCartCount]=useState(0);
+ useEffect(()=>{
+  const controller=new AbortController();
+  const load=async()=>{
+   try{
+    const response=await fetch("/api/cart",{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+    if(!response.ok)return;
+    const payload=await response.json();
+    setCartCount(Math.max(0,Number(payload.cart?.items_count||0)));
+   }catch(error){if(error instanceof Error&&error.name!=="AbortError")return;}
+  };
+  const update=(event:Event)=>{
+   const detail=(event as CustomEvent<{count?:number}>).detail;
+   setCartCount(Math.max(0,Number(detail?.count||0)));
+  };
+  void load();
+  window.addEventListener("unrush:cart-updated",update);
+  return ()=>{controller.abort();window.removeEventListener("unrush:cart-updated",update)};
+ },[]);
  return <>
   <a className="unr-skip" href="#conteudo">Pular para o conteúdo</a>
   <div className="unr-topline"><span>CULTURA AUTOMOTIVA BRASILEIRA</span><span>SLOW OBSESSION™ — CURITIBA / PR</span><span>DROP 001 — GARAGE FILES</span></div>
@@ -29,11 +48,11 @@ export function SiteHeader() {
    <button className="unr-mobile-menu unr-icon-btn" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?"Fechar menu":"Abrir menu"} aria-expanded={menuOpen}><Icon name={menuOpen?"close":"menu"}/></button>
    <Brand/>
    <nav className={"unr-nav"+(menuOpen?" is-open":"")} aria-label="Navegação principal">
-    <Link href="/loja">O DROP</Link><a href="/#manifesto" onClick={()=>setMenuOpen(false)}>MANIFESTO</a><a href="/#garage-files" onClick={()=>setMenuOpen(false)}>GARAGE FILES</a><a href="/#qualidade" onClick={()=>setMenuOpen(false)}>A PEÇA</a>
+    <Link href="/loja">O DROP</Link><Link href="/#manifesto" onClick={()=>setMenuOpen(false)}>MANIFESTO</Link><Link href="/#garage-files" onClick={()=>setMenuOpen(false)}>GARAGE FILES</Link><Link href="/#qualidade" onClick={()=>setMenuOpen(false)}>A PEÇA</Link>
    </nav>
    <div className="unr-header-actions">
     <button className="unr-icon-btn" type="button" aria-label="Buscar produtos" aria-expanded={searchOpen} onClick={()=>setSearchOpen(!searchOpen)}><Icon name={searchOpen?"close":"search"} size={22}/></button>
-    <a href="/carrinho" className="unr-cart-btn" aria-label="Abrir carrinho"><Icon name="bag" size={21}/></a>
+    <Link href="/carrinho" className="unr-cart-btn" aria-label={cartCount>0?"Abrir carrinho, "+cartCount+" itens":"Abrir carrinho"}><Icon name="bag" size={21}/>{cartCount>0&&<span className="unr-cart-counter">{cartCount>99?"99+":cartCount}</span>}</Link>
    </div>
   </div>
   {searchOpen&&<form className="unr-searchbar unr-container" action="/loja"><Icon name="search" size={19}/><input type="search" name="q" autoFocus placeholder="BUSQUE UMA ESTAMPA, CARRO OU CULTURA..." value={term} onChange={e=>setTerm(e.target.value)} aria-label="Buscar produtos"/><button type="submit">VER RESULTADOS <Icon name="diagonal" size={16}/></button></form>}
@@ -44,8 +63,8 @@ export function SiteFooter() {
  return <footer className="unr-footer"><div className="unr-container">
   <div className="unr-footer-top">
    <div><Brand invert/><p>Streetwear automotivo brasileiro.<br/>Curitiba / PR. SLOW OBSESSION™</p></div>
-   <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><a href="/#manifesto">Nossa história</a><a href="/#qualidade">Qualidade</a></div>
-   <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><a href="/carrinho">Carrinho</a><a href="/checkout">Checkout</a></div>
+   <div><h3>EXPLORE</h3><Link href="/loja">Drop 001</Link><Link href="/#manifesto">Nossa história</Link><Link href="/#qualidade">Qualidade</Link></div>
+   <div><h3>SUA CONTA</h3><a href="https://wp.unrush.com.br/my-account/">Minha conta</a><Link href="/carrinho">Carrinho</Link><Link href="/checkout">Checkout</Link></div>
    <div><h3>SUPORTE</h3><a href="https://wp.unrush.com.br/contact-us/">Ajuda e dúvidas</a><a href="https://wp.unrush.com.br/contato/">Contato</a><a href="https://wp.unrush.com.br/order-tracking/">Rastrear pedido</a><a href="https://wp.unrush.com.br/refund_returns/">Trocas e devoluções</a></div><div><h3>COMUNIDADE</h3><a href="https://instagram.com/unrushco" target="_blank" rel="noreferrer">Instagram @unrushco</a><Link href="/loja">Loja online</Link></div>
   </div>
   <div className="unr-footer-bottom"><span>© {new Date().getFullYear()} UNRUSH. TODOS OS DIREITOS RESERVADOS.</span><span>STATUS NÃO COMPRA RESPEITO. PAIXÃO, SIM.</span></div>
@@ -68,7 +87,7 @@ export function ProductSpin({product,large=false,interactive=true}:{product:Stor
   onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{down.current=null;dragged.current=false}}
   onPointerEnter={e=>{if(e.pointerType==="mouse"&&two)setReversed(true)}}
   onPointerLeave={e=>{if(e.pointerType==="mouse"&&two)setReversed(false);down.current=null}}
-  onClick={interactive?e=>{if(dragged.current){dragged.current=false;return}if(two)setReversed(v=>!v)}:e=>{if(dragged.current){e.preventDefault();e.stopPropagation();dragged.current=false}}} onKeyDown={interactive?keyDown:undefined}>
+  onClick={interactive?()=>{if(dragged.current){dragged.current=false;return}if(two)setReversed(v=>!v)}:e=>{if(dragged.current){e.preventDefault();e.stopPropagation();dragged.current=false}}} onKeyDown={interactive?keyDown:undefined}>
   <span className="unr-spin-stage"><span className="unr-spin-inner">
    <span className="unr-spin-face unr-spin-face--back">{back?<img src={large?back.src:(back.thumbnail||back.src)} srcSet={back.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(back.alt||product.name)+" — costas"} loading="lazy" draggable={false}/>:<span className="unr-spin-placeholder">UNRUSH</span>}</span>
    {two&&<span className="unr-spin-face unr-spin-face--front"><img src={large?front.src:(front.thumbnail||front.src)} srcSet={front.srcset||undefined} sizes={large?"(max-width:680px) 100vw,45vw":"(max-width:680px) 46vw,23vw"} alt={(front.alt||product.name)+" — frente"} loading="lazy" draggable={false}/></span>}
@@ -77,20 +96,20 @@ export function ProductSpin({product,large=false,interactive=true}:{product:Stor
   <span className="unr-spin-side">{two?(reversed?"FRENTE · 2/2":"COSTAS · 1/2"):"VISÃO ÚNICA"}</span>
  </div>;
 }
-export function ProductCard({product,index=0}:{product:StoreProduct;index?:number}) {
- const category=categoryFor(product);
+export function ProductCard({product}:{product:StoreProduct;index?:number}) {
  const productUrl="/produto/"+product.slug;
- return <article className="unr-product-card" style={{"--idx":index} as CSSProperties}>
-  <div className="unr-product-image"><span className="unr-product-corner">{String(index+1).padStart(2,"0")} / DROP 001</span>
-   <Link href={"/produto/"+product.slug} aria-label={"Ver "+stripHtml(product.name)}><ProductSpin product={product} interactive={false}/></Link>
-   <Link className="unr-product-more" href={productUrl}>VER DETALHES <Icon name="diagonal" size={17}/></Link>
-  </div>
-  <div className="unr-product-info"><div><span className="unr-product-kind">{category==="pista"?"TRACK CULTURE":category==="garagem"?"GARAGE CULTURE":"STREET CULTURE"}</span><Link href={"/produto/"+product.slug} className="unr-product-name">{stripHtml(product.name.replace(/^Camiseta /i,""))}</Link></div><strong className="unr-product-price">{formatPrice(product)}</strong></div>
-  <div className="unr-product-ctas" aria-label={"Ações para "+stripHtml(product.name)}>
-   <Link className="unr-product-cta" href={productUrl}>VER DETALHES <Icon name="diagonal" size={15}/></Link>
-   <Link className="unr-product-cta" href={productUrl+"#tamanhos"}>VER TAMANHOS <Icon name="arrow" size={15}/></Link>
-   <Link className="unr-product-cta unr-product-cta-primary" href={productUrl+"#comprar"}>IR PARA COMPRA <Icon name="diagonal" size={15}/></Link>
-  </div>
+ const image=product.images?.[0];
+ const name=stripHtml(product.name.replace(/^Camiseta\s+/i,"").trim());
+ return <article className="unr-product-card">
+  <Link className="unr-product-card-link" href={productUrl} aria-label={"Ver produto "+name}>
+   <div className="unr-product-image">
+    {image?<img className="unr-product-card-photo" src={image.src} srcSet={image.srcset||undefined} sizes="(max-width:680px) 50vw, (max-width:1000px) 33vw, 25vw" alt={image.alt||name} loading="lazy"/>:<div className="unr-product-card-empty" aria-hidden="true">UNRUSH</div>}
+   </div>
+   <div className="unr-product-info">
+    <h3 className="unr-product-name">{name}</h3>
+    <strong className="unr-product-price">{formatPrice(product)}</strong>
+   </div>
+  </Link>
  </article>;
 }
 export function ProductGrid({products}:{products:StoreProduct[]}) {

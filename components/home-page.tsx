@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {StoreProduct} from "@/lib/woocommerce";
 import {SiteHeader,SiteFooter,ShopCatalog} from "@/components/storefront-shared";
 
@@ -20,7 +21,7 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
     <div className="unr-hero-copy">
      <p className="unr-eyebrow unr-hero-kicker"><span className="unr-dot"/>UNRUSH / DROP 001 / 2026</p>
      <h1 id="unr-hero-title">CARROS<br/>NUNCA<br/>FORAM <em>SÓ</em><br/>CARROS<span className="unr-period">.</span></h1>
-     <p className="unr-hero-descr">Streetwear brasileiro para quem vive a rua, a garagem e a obsessão pelos detalhes.</p>
+     <p className="unr-hero-descr">Streetwear automotivo brasileiro, criado em Curitiba para quem vive a cultura — dentro e fora da garagem.</p>
      <div className="unr-hero-ctas"><a className="unr-button" href="#drop">EXPLORAR O DROP <span className="unr-button-icon">↗</span></a><a href="#manifesto" className="unr-hero-textlink">CONHEÇA A UNRUSH <span>→</span></a></div>
      <div className="unr-hero-bottom"><span>SLOW OBSESSION™</span><span>01 / 04 — PRIMEIRO CAPÍTULO</span></div>
     </div>
@@ -28,9 +29,8 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    </div></section>
    <div className="unr-marquee" aria-label="Slow Obsession — Garage Files — Curitiba — Community Over Status"><div className="unr-marquee-track">{Array.from({length:4},(_,i)=><span key={i}>SLOW OBSESSION™ <i>✳</i> GARAGE FILES <i>✳</i> COMMUNITY OVER STATUS <i>✳</i> CURITIBA — BR <i>✳</i> </span>)}</div></div>
    <section id="drop" className="unr-drop unr-section" aria-labelledby="unr-drop-title"><div className="unr-container">
-    <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">Conheça as estampas por todos os ângulos. Deslize para girar, toque para explorar.</p></div>
-    <div className="unr-shop-instructions"><span>↔ DESLIZE NA FOTO PARA GIRAR A CAMISETA</span><span>COSTAS EM DESTAQUE · VISTA FRONTAL NO VERSO</span></div>
-    {products.length?<ShopCatalog products={products} showAll/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
+    <div className="unr-section-head"><div><p className="unr-eyebrow">01 / O PRIMEIRO CAPÍTULO</p><h2 id="unr-drop-title" className="unr-display">DROP <em>001</em><span className="unr-period">.</span></h2></div><p className="unr-section-subtitle">DROP 001 — UNRUSH.</p></div>
+    {products.length?<ShopCatalog products={products}/>:<div className="unr-state"><strong>A GARAGEM ESTÁ EM MANUTENÇÃO</strong><p>Não conseguimos carregar o catálogo agora. Tente novamente em instantes.</p><a className="unr-button" href="https://wp.unrush.com.br/shop/">ACESSAR LOJA</a></div>}
    </div></section>
    <section className="unr-manifesto" id="manifesto"><div className="unr-container unr-manifesto-grid">
     <div className="unr-manifesto-image"><img src={media.manifesto} width="819" height="1024" alt="UNRUSH — fotografia editorial da campanha, ensaio 02" loading="lazy"/><span>SLOW OBSESSION™ / ARCHIVE 002</span></div>
@@ -50,6 +50,6 @@ export default function HomePage({products}:{products:StoreProduct[]}) {
    <section className="unr-finale"><div className="unr-container unr-finale-content"><p className="unr-eyebrow">06 / A GARAGEM ESTÁ ABERTA</p><h2>ENTRE NA<br/>GARAGEM<span>.</span></h2><p>A cultura não para na garagem. Ela vai com você.</p><a className="unr-button" href="/loja">VER O DROP COMPLETO <span>↗</span></a></div><div className="unr-finale-photo" aria-hidden="true"><img src={media.closing} width="768" height="960" alt="" loading="lazy"/></div></section>
   </main>
   <SiteFooter/>
-  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><a href="/" aria-label="Início">⌂<span>INÍCIO</span></a><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://wp.unrush.com.br/cart/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://wp.unrush.com.br/my-account/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
+  <nav className="unr-mobile-dock" aria-label="Navegação rápida do aplicativo"><Link href="/" aria-label="Início">⌂<span>INÍCIO</span></Link><a href="/loja" aria-label="Ver o drop">⌕<span>DROP</span></a><a href="https://wp.unrush.com.br/cart/" aria-label="Abrir carrinho">♧<span>CARRINHO</span></a><a href="https://wp.unrush.com.br/my-account/" aria-label="Minha conta">↗<span>CONTA</span></a></nav>
  </div>;
 }
