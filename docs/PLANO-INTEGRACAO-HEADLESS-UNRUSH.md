@@ -159,30 +159,40 @@
 
 ## Estado desta execução — 06/12/2026
 
-**Concluído neste lote**
-- Auditoria de leitura do WordPress e do repositório concluída.
-- Inventário das páginas e opções WooCommerce concluído.
-- Rotas `/shop` e `/product/:slug` configuradas e destinos conferidos no preview; `/cart` e `/my-account` continuam encaminhando ao Woo clássico.
-- CI completo aprovado no run `47730027836`: 13 testes passaram, lint/audit/typecheck/build verdes.
-- Preview Vercel READY no commit `3eaace5835a9549555a57739bc9af8fcea88a415`.
-- `GET /api/cart` verificado no preview; Cart-Token é persistido em cookie HttpOnly/Secure/SameSite, com Max-Age alinhado à expiração do token; a resposta não repassa endereço/e-mail do cliente.
-- BFF de carrinho implementado para leitura e mutations, mas não conectado aos botões da PDP nem ativado no fluxo de compra.
-- Variável `NEXT_PUBLIC_WC_URL` confirmada com `https://wp.unrush.com.br` em todos os ambientes Vercel.
-- Contratos de atributos reais confirmados para NSX e Orbital.
-- Integrações analisadas estaticamente: Mercado Pago Blocks/3DS; Melhor Envio como `WC_Shipping_Method`; Shipping Simulator com calculadora visual clássica e hooks de frete; Campos Checkout Brasileiro com suporte declarado a Blocks.
-- As páginas operacionais do WooCommerce foram preservadas.
+**Implementado no branch e no preview**
+- Arquitetura definida: Next.js é a única experiência pública; WooCommerce permanece como backend comercial e administrativo.
+- PDP conectada ao BFF headless para adicionar a variação escolhida.
+- Carrinho React com estados vazio/carregando/erro, atualização de quantidade, remoção, cupons, subtotal e CTA para checkout.
+- Contador de itens no header sincronizado com a sessão headless.
+- Checkout React com identificação, CPF/CNPJ, endereço, cotação/seleção de frete retornada pelo WooCommerce e opção Checkout Pro.
+- BFF `/api/cart` e `/api/checkout` com Cart-Token em cookie HttpOnly/Secure/SameSite, no-store e validação de origem.
+- O GET do checkout inicializa o carrinho antes de consultar `/checkout` e encaminha o Cart-Token da mesma chamada; o POST também reutiliza o token retornado.
+- O total do pedido é lido do carrinho WooCommerce no servidor; o navegador não define o valor cobrado.
+- CPF/CNPJ modelado como `additional_fields` do pedido; número e bairro como campos dos endereços.
+- Validação CPF/CNPJ inclui formato alfanumérico do CNPJ. Ponte PHP está versionada em `wordpress/unrush-headless-checkout-fields.php`.
+- O preview Vercel anterior está READY no commit `23a94ddf06ba53d8f2a8da57d328bcaf3451b811`; rotas `/carrinho` e `/checkout` responderam HTTP 200 e `/api/cart` HTTP 200.
+- CI completo aprovado no run `47732215076`: audit, lint, testes, TypeScript e build.
+- O run `47732397961` valida o ajuste do primeiro acesso ao checkout; novo commit `84630e22450fddc67dd5836e94ae14a3ce2992c2` tem preview em build/validação.
 
-**Não feito (intencionalmente)**
-- Nenhuma página foi excluída ou colocada em rascunho.
-- O arquivo `unrush-headless-redirects.php` foi preparado e incluído somente no tema de rascunho `zanna-child-wpvibe-draft`; não está ativo na produção.
-- O preview do tema WPVibe carregou raiz, carrinho, checkout e conta sem erro fatal; o próprio parâmetro de preview desativa os redirects para permitir inspeção.
-- Nenhum plugin foi instalado/desativado/atualizado.
-- Nenhuma opção comercial, pagamento, frete ou produto foi alterada.
-- Nenhum pedido/pagamento de produção foi criado.
-- Nenhuma regra de redirect no backend foi publicada.
-- Nenhuma alteração de DNS ou deploy de produção foi feita.
+**Ainda não aplicado/validado**
+- A ponte PHP de campos brasileiros está no GitHub, mas não foi aplicada ao tema WordPress. O WPVibe atingiu o limite diário antes da confirmação da gravação/inclusão do arquivo no draft theme.
+- Os redirects do backend WordPress continuam apenas preparados no tema de rascunho: raiz, loja e produto. Os redirects de `/cart/` e `/checkout/` ainda não foram adicionados.
+- Nenhuma página WordPress foi excluída ou colocada em rascunho; nenhuma opção comercial ou plugin foi alterado.
+- Não foi criado pedido nem processado pagamento.
+- O projeto Vercel não tem `WC_CHECKOUT_MODE`; por isso o POST de pagamento fica bloqueado. Não configurar `sandbox` sem confirmar que o gateway WooCommerce está efetivamente em modo de teste.
+- Não há staging WooCommerce conectado nem credenciais sandbox comprovadas.
+- Cotações e seleção de frete estão implementadas na UI/contrato Store API, mas ainda sem teste runtime com Melhor Envio e Shipping Simulator.
+- Retorno do Mercado Pago, callback/webhook/IPN, status do pedido e página de confirmação headless ainda precisam ser validados.
 
-**Bloqueio atual:** staging WooCommerce separado + credenciais de sandbox para validar mutations, persistência de sessão, CEP/frete e pagamentos. A conta WPVibe lista apenas `wp.unrush.com.br` e `unrush.com.br` como os ambientes UNRUSH conectados; ambos são produção e não podem ser usados para mutations. A inspeção estática de plugins não substitui testes runtime. A ferramenta de fetch Vercel segue redirects same-origin e não mantém cookie entre chamadas, então a persistência real do Cart-Token segue pendente. A ferramenta de fetch Vercel segue redirects same-origin, então o destino foi conferido, mas o código inicial 308 ainda precisa de captura sem seguir o redirect.
+**Próximos gates para concluir a loja**
+1. Aplicar e confirmar a ponte PHP de campos no WordPress.
+2. Clonar/provisionar staging WooCommerce ou confirmar de forma verificável o modo de teste do gateway e as credenciais sandbox.
+3. Testar sessão Cart-Token, add/update/remove/cupom, endereço, cotação e seleção de frete num navegador com cookies reais.
+4. Testar Checkout Pro em sandbox, retorno, webhook/IPN, criação de pedido e e-mail.
+5. Ativar redirects no WordPress (raiz, loja, produto, carrinho e checkout), preservar endpoints técnicos e revisar exclusão de páginas públicas redundantes.
+6. QA mobile/desktop, acessibilidade, SEO, backup/rollback; então merge e deploy de produção.
+
+**Produção do domínio principal e tema WordPress ativo permanecem inalterados.**
 
 ## Log de alterações
 
@@ -196,3 +206,7 @@
 | 06/12/2026 | BFF do carrinho | `app/api/cart/route.ts`, `lib/store-api-cart.js`, `lib/cart-token.js`, testes de contrato/token; CI run `47730027836` (13 testes) e preview GET 200 + cookie Max-Age 48h seguro | Implementado e build/teste validados; mutações/persistência aguardam staging |
 
 | 06/12/2026 | Inspeção de integrações comerciais | WPVibe read-only: Mercado Pago 8.11.0, Melhor Envio 3.0.8, Shipping Simulator 3.0.6 e Campos Checkout Brasileiro 5.2.6; fontes de plugin revisadas | Compatibilidade técnica parcial identificada; runtime em staging pendente |
+
+| 06/12/2026 | UI headless completa | PDP, carrinho React, header counter, checkout React, BFF Store API; rotas /carrinho e /checkout HTTP 200 no preview | Implementado em Preview; pagamento e frete runtime aguardam sandbox |
+| 06/12/2026 | Checkout seguro | Cart-Token encadeado, total do carrinho calculado no servidor, Checkout Pro atrás de WC_CHECKOUT_MODE; CPF/CNPJ em additional_fields | Código validado em CI; modo de pagamento bloqueado até configurar sandbox |
+| 06/12/2026 | Ponte de campos brasileiros | wordpress/unrush-headless-checkout-fields.php | Versionada no GitHub; ainda não aplicada ao WordPress |
