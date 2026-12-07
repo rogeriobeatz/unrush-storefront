@@ -65,3 +65,27 @@ test("cart response excludes customer addresses while retaining totals and item 
   assert.equal("billing_address" in safe, false);
   assert.equal("shipping_address" in safe, false);
 });
+
+test("customer address action preserves registered Brazilian additional fields", () => {
+  const address = {
+    first_name: "Joao", last_name: "Silva", email: "joao@example.com", phone: "41999999999",
+    address_1: "Rua das Flores", city: "Curitiba", state: "PR", postcode: "80000-000", country: "BR",
+    "unrush/document": "52998224725", "unrush/address-number": "100", "unrush/neighborhood": "Centro",
+  };
+  const result = buildCartAction({
+    action: "update_customer",
+    billing_address: address,
+    shipping_address: address,
+  });
+  assert.equal(result.path, "/cart/update-customer");
+  assert.equal(result.body.billing_address["unrush/document"], "52998224725");
+  assert.equal(result.body.shipping_address["unrush/address-number"], "100");
+  assert.equal(result.body.billing_address["unrush/neighborhood"], "Centro");
+});
+
+test("shipping rate selection uses a validated package and rate ID", () => {
+  assert.deepEqual(buildCartAction({ action: "select_shipping_rate", package_id: 0, rate_id: "melhor-envio:pac" }), {
+    path: "/cart/select-shipping-rate", body: { package_id: 0, rate_id: "melhor-envio:pac" },
+  });
+  assert.equal(buildCartAction({ action: "select_shipping_rate", package_id: -1, rate_id: "x" }).error, "invalid_shipping_rate");
+});
