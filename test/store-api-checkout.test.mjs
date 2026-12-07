@@ -77,7 +77,7 @@ test("checkout response does not expose WooCommerce order keys or customer IDs",
 test("checkout preserves registered Brazilian address fields", () => {
   const extended = {
     ...address,
-    "unrush/document": "12345678901",
+    "unrush/document": "52998224725",
     "unrush/address-number": "100",
     "unrush/neighborhood": "Centro",
   };
