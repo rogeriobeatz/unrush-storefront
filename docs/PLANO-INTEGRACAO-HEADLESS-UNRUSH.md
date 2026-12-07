@@ -63,7 +63,7 @@
 
 - [x] Adicionar redirects permanentes do storefront `/shop → /loja`, `/product/:slug → /produto/:slug` e `/cart → /carrinho`.
 - [x] Manter `/my-account/*` encaminhado temporariamente ao WooCommerce existente, sem simular login headless.
-- [ ] Executar build/CI da branch e confirmar respostas HTTP 308 no preview Vercel.
+- [x] CI da branch passou: instalação, auditoria, lint, testes, typecheck e build; [ ] confirmar respostas HTTP 308 no preview Vercel.
 - [ ] Confirmar canonical, sitemap e Search Console após o preview.
 - [ ] Aplicar no backend WordPress redirects de `/`, `/shop/` e `/product/{slug}/` para o domínio principal, preservando as rotas técnicas listadas nas regras de segurança.
 - [ ] Validar cada redirect no staging/preview antes de publicar no backend.
@@ -123,7 +123,7 @@
 **Concluído neste lote**
 - Auditoria de leitura do WordPress e do repositório concluída.
 - Inventário das páginas e opções WooCommerce concluído.
-- Rotas legadas do storefront configuradas no código (aguardando CI/preview).
+- Rotas legadas do storefront configuradas no código; CI passou no commit `f8f6b9d378d7d09650fc7213f7203fd57254e39e`; falta preview para confirmar os redirects HTTP.
 - As páginas operacionais do WooCommerce foram preservadas.
 
 **Não feito (intencionalmente)**
@@ -141,5 +141,5 @@
 | Data | Alteração | Evidência | Estado |
 |---|---|---|---|
 | 06/12/2026 | Inventário WordPress | REST `/wp/v2/pages`; WP-CLI opções WooCommerce e plugins; `/product/{slug}/` observado na Store API | Validado |
-| 06/12/2026 | Redirects legados no storefront | `next.config.ts` na branch de trabalho | Implementado; aguardando CI/preview |
+| 06/12/2026 | Redirects legados no storefront | `next.config.ts`; GitHub Actions run `47728306560` (lint, testes, typecheck e build) | CI aprovado; preview HTTP pendente |
 | 06/12/2026 | Exclusão de páginas | Não realizada; páginas estão vinculadas a WooCommerce, suporte ou plugin | Preservadas por segurança |
