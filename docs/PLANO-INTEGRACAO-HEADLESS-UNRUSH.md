@@ -148,8 +148,7 @@
 
 ### Fase 6 — Aceite e operação
 
-- [x] Executar testes automatizados de variação, carrinho, checkout, endereços e validação fiscal; CI anterior aprovado no run 47732177401.
-- [ ] Confirmar o CI do ajuste mais recente de Cart-Token no run 47732397961.
+- [x] Executar testes automatizados de variação, carrinho, checkout, endereços e validação fiscal; CI completo aprovado no run `47732516670` (10 de 10 etapas concluídas com sucesso).
 - [ ] Executar QA manual em 360, 390, 768, 1024 e 1440 px; teclado, foco, leitores de tela e reduced motion.
 - [ ] Validar SEO, redirecionamentos, canonical e páginas indexáveis.
 - [ ] Adicionar monitoramento para add-to-cart, falhas Cart-Token, frete, checkout, gateway, webhook, redirects e latência.
@@ -170,9 +169,9 @@
 - O total do pedido é lido do carrinho WooCommerce no servidor; o navegador não define o valor cobrado.
 - CPF/CNPJ modelado como `additional_fields` do pedido; número e bairro como campos dos endereços.
 - Validação CPF/CNPJ inclui formato alfanumérico do CNPJ. Ponte PHP está versionada em `wordpress/unrush-headless-checkout-fields.php`.
-- O preview Vercel anterior está READY no commit `23a94ddf06ba53d8f2a8da57d328bcaf3451b811`; rotas `/carrinho` e `/checkout` responderam HTTP 200 e `/api/cart` HTTP 200.
+- O preview Vercel atual está READY no commit `54f5cb4b30464297cb0f52405d6f78e88be4c533`; `/carrinho`, `/checkout`, `/api/cart` e `/api/checkout` responderam HTTP 200. Aliases antigos `/shop` e `/product/camiseta-honda-nsx` resolveram para `/loja` e `/produto/camiseta-honda-nsx`.
 - CI completo aprovado no run `47732215076`: audit, lint, testes, TypeScript e build.
-- O run `47732397961` valida o ajuste do primeiro acesso ao checkout; novo commit `84630e22450fddc67dd5836e94ae14a3ce2992c2` tem preview em build/validação.
+- Preview Vercel READY no commit `54f5cb4b30464297cb0f52405d6f78e88be4c533`; `GET /carrinho`, `/checkout`, `/api/cart` e `/api/checkout` responderam HTTP 200. `/shop` e `/product/camiseta-honda-nsx` resolveram para as rotas headless.
 
 **Ainda não aplicado/validado**
 - A ponte PHP de campos brasileiros está no GitHub, mas não foi aplicada ao tema WordPress. O WPVibe atingiu o limite diário antes da confirmação da gravação/inclusão do arquivo no draft theme.
@@ -210,3 +209,6 @@
 | 06/12/2026 | UI headless completa | PDP, carrinho React, header counter, checkout React, BFF Store API; rotas /carrinho e /checkout HTTP 200 no preview | Implementado em Preview; pagamento e frete runtime aguardam sandbox |
 | 06/12/2026 | Checkout seguro | Cart-Token encadeado, total do carrinho calculado no servidor, Checkout Pro atrás de WC_CHECKOUT_MODE; CPF/CNPJ em additional_fields | Código validado em CI; modo de pagamento bloqueado até configurar sandbox |
 | 06/12/2026 | Ponte de campos brasileiros | wordpress/unrush-headless-checkout-fields.php | Versionada no GitHub; ainda não aplicada ao WordPress |
+
+| 06/12/2026 | Primeiro acesso ao checkout | Preview `/api/checkout` sem cookie prévio inicializa `/cart`, reutiliza o Cart-Token e retorna HTTP 200 | Validado em preview |
+| 06/12/2026 | CI final do lote headless | GitHub Actions run `47732516670`: instalação, audit, lint, testes, TypeScript e build | Aprovado |
