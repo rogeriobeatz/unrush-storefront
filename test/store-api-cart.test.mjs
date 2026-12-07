@@ -78,9 +78,9 @@ test("customer address action preserves registered Brazilian additional fields",
     shipping_address: address,
   });
   assert.equal(result.path, "/cart/update-customer");
-  assert.equal(result.body.billing_address["unrush/document"], "52998224725");
   assert.equal(result.body.shipping_address["unrush/address-number"], "100");
   assert.equal(result.body.billing_address["unrush/neighborhood"], "Centro");
+  assert.equal("unrush/document" in result.body.billing_address, false);
 });
 
 test("shipping rate selection uses a validated package and rate ID", () => {
