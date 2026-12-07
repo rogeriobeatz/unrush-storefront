@@ -212,8 +212,7 @@ export default function CheckoutPageClient() {
     return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})/, "$1.$2.$3/$4-$5");
   }, [document]);
 
-  async function calculateShipping(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function calculateShipping() {
     setError("");
     if (!requiredValid(billing, document)) {
       setError("Preencha os dados de cobrança, CPF/CNPJ e endereço antes de calcular o frete.");
@@ -286,6 +285,20 @@ export default function CheckoutPageClient() {
         payment_method: PAYMENT_PRO,
         expected_total: expectedTotal,
         customer_note: note,
+        extensions: {
+          woo_better_phone: {
+            billing_phone: digits(billing.phone, 13),
+            shipping_phone: digits(billing.phone, 13),
+          },
+          woo_better_cellphone: {
+            billing_cellphone: digits(billing.phone, 13),
+            shipping_cellphone: digits(billing.phone, 13),
+          },
+          woo_better_phone_country: {
+            billing_phone_country_code: "+55",
+            shipping_phone_country_code: "+55",
+          },
+        },
       };
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -391,7 +404,7 @@ export default function CheckoutPageClient() {
                       </div>
                     </div>
                   )}
-                  <button className="unr-button unr-checkout-calculate" type="button" onClick={(event)=>{const form=event.currentTarget.form;if(form){void calculateShipping({preventDefault:()=>{},currentTarget:form} as FormEvent<HTMLFormElement>)}}} disabled={calculating}>
+                  <button className="unr-button unr-checkout-calculate" type="button" onClick={() => void calculateShipping()} disabled={calculating}>
                     {calculating ? "CALCULANDO…" : "CALCULAR FRETE"} <span>↗</span>
                   </button>
                   {shippingCalculated && rates.length > 0 && (
