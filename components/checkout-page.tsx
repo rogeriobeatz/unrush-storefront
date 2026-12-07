@@ -85,6 +85,7 @@ function toMoney(value: string | number | undefined, total: Cart["totals"]) {
     .format(Number(value || 0) / Math.pow(10, minor));
 }
 function digits(value: string, limit = 14) { return value.replace(/\D/g, "").slice(0, limit); }
+function documentValue(value: string) { return value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 14); }
 function cep(value: string) {
   const d = digits(value, 8);
   return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
@@ -117,7 +118,7 @@ function addressPayload(address: FormAddress, document: string): Address {
     city: address.city.trim(),
     state: address.state,
     country: "BR",
-    "unrush/document": digits(document, 14),
+    "unrush/document": documentValue(document),
     "unrush/address-number": address.number.trim(),
     "unrush/neighborhood": address.neighborhood.trim(),
   };
@@ -127,7 +128,7 @@ function requiredValid(a: FormAddress, document: string) {
     a.first_name.trim() && a.last_name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email.trim())
     && digits(a.phone).length >= 10 && digits(a.postcode).length === 8
     && a.address_1.trim() && a.number.trim() && a.neighborhood.trim()
-    && a.city.trim() && a.state && [11,14].includes(digits(document).length)
+    && a.city.trim() && a.state && [11,14].includes(documentValue(document).length)
   );
 }
 async function readCartAction(body?: unknown) {
@@ -178,7 +179,7 @@ export default function CheckoutPageClient() {
       setBilling(fromAddress(data.billing_address));
       setShipping(fromAddress(data.shipping_address));
       setCart(nextCart);
-      setDocument(digits(data.billing_address?.["unrush/document"] || ""));
+      setDocument(documentValue(data.billing_address?.["unrush/document"] || ""));
       const existingPackages = flattenRates(nextCart.shipping_rates || []);
       setRates(existingPackages);
       const selected = existingPackages.find((entry) => entry.rate.selected);
@@ -203,13 +204,13 @@ export default function CheckoutPageClient() {
   const paymentAvailable = Boolean(cart?.payment_methods?.includes(PAYMENT_PRO));
   const chosenRate = rates.find((entry) => String(entry.packageId) + "|" + entry.rate.rate_id === selectedRate);
   const formattedDocument = useMemo(() => {
-    const d = digits(document);
+    const d = documentValue(document);
     if (d.length <= 11) {
       return d.length > 9 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, "$1.$2.$3-$4") :
         d.length > 6 ? d.replace(/(\d{3})(\d{3})(\d{0,3})/, "$1.$2.$3") :
         d.length > 3 ? d.replace(/(\d{3})(\d{0,3})/, "$1.$2") : d;
     }
-    return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2})/, "$1.$2.$3/$4-$5");
+    return d.replace(/([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})([0-9]{0,2})/, "$1.$2.$3/$4-$5");
   }, [document]);
 
   async function calculateShipping() {
@@ -315,7 +316,9 @@ export default function CheckoutPageClient() {
       if (!redirectUrl) {
         throw new Error("O WooCommerce criou uma resposta sem URL de pagamento. O pedido não foi encaminhado.");
       }
-      window.location.assign(redirectUrl);
+      const paymentUrl = new URL(redirectUrl);
+      if (paymentUrl.protocol !== "https:") throw new Error("O link de pagamento retornado não é seguro.");
+      window.location.assign(paymentUrl.toString());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível iniciar o pagamento.");
       setSubmitting(false);
@@ -361,7 +364,7 @@ export default function CheckoutPageClient() {
                     {input("Celular", "phone", billing, setBilling, {required:true,type:"tel",placeholder:"DDD + número"})}
                     <label className="unr-checkout-field">
                       <span>CPF ou CNPJ</span>
-                      <input type="text" inputMode="numeric" autoComplete="off" required maxLength={18} value={formattedDocument} onChange={(event)=>setDocument(digits(event.target.value))} placeholder="000.000.000-00" />
+                      <input type="text" inputMode="text" autoComplete="off" required maxLength={18} value={formattedDocument} onChange={(event)=>setDocument(documentValue(event.target.value))} placeholder="000.000.000-00" />
                     </label>
                   </div>
                 </section>
