@@ -112,10 +112,12 @@
 - [x] Confirmar estaticamente que o Melhor Envio registra `WC_Shipping_Method` e calcula com CEP de origem/destino e itens do carrinho.
 - [x] Confirmar estaticamente que o Shipping Simulator injeta calculadora visual via scripts/admin-ajax em páginas clássicas e adiciona filtros/hooks de cálculo de frete.
 - [x] Confirmar que o código de campos brasileiros contempla checkout Blocks via APIs do WooCommerce, e que Melhor Envio evita registrar campos duplicados quando detecta o plugin Link Nacional.
-- [ ] Obter cotações do WooCommerce/integrações ativas com um carrinho real em staging; não reproduzir cálculo de frete no Next.js.
-- [ ] Validar Melhor Envio e Shipping Simulator em conjunto; identificar quais métodos são legados antes de desativar qualquer um.
-- [ ] Selecionar método de entrega e confirmar que o total retornado pelo WooCommerce foi atualizado.
-- [ ] Testar CEP inválido, endereço incompleto, ausência de cotação e mudança de endereço após cotação.
+- [x] Obter cotações reais do WooCommerce Store API com carrinho anônimo para cinco CEPs: 80010-000 Curitiba, 01001-000 São Paulo, 20010-000 Rio, 70040-010 Brasília e 88010-000 Florianópolis.
+- [x] Confirmar tarifas retornadas pela API (Loggi Express, LATAM Cargo, Correios PAC/Sedex e Jadlog, conforme destino).
+- [x] Selecionar Loggi Express no CEP 80010-000 (Curitiba); Store API confirmou `selected=true` e `totals.total_shipping=1121` (R$ 11,21).
+- [x] Limpar o carrinho anônimo depois do teste; nenhum pedido/pagamento foi criado.
+- [ ] Identificar no runtime qual plugin/método (Melhor Envio versus Shipping Simulator) está fornecendo cada tarifa; não desativar nenhum até conferir sobreposição.
+- [ ] Testar CEP inválido, endereço incompleto, ausência de cotação e mudança de endereço após cotação. O CEP genérico 80000-000 retornou zero tarifas; 80010-000 funcionou.
 
 ### Fase 4 — Checkout e pagamento headless
 
@@ -183,7 +185,7 @@
 - Não foi criado pedido nem processado pagamento.
 - O projeto Vercel não tem `WC_CHECKOUT_MODE`; por isso o POST de pagamento fica bloqueado. Não configurar `sandbox` sem confirmar que o gateway WooCommerce está efetivamente em modo de teste.
 - Não há staging WooCommerce conectado nem credenciais sandbox comprovadas.
-- Cotações e seleção de frete estão implementadas na UI/contrato Store API, mas ainda sem teste runtime com Melhor Envio e Shipping Simulator.
+- Cotações e seleção de frete foram testadas em runtime via Store API para cinco CEPs; Curitiba 80010-000 retornou Loggi Express R$ 11,21, com seleção confirmada e total_shipping=1121. Ainda falta atribuir cada método ao plugin de origem e conferir eventual sobreposição entre Melhor Envio e Shipping Simulator.
 - Retorno do Mercado Pago, callback/webhook/IPN, status do pedido e página de confirmação headless ainda precisam ser validados.
 
 **Próximos gates para concluir a loja**
@@ -220,3 +222,5 @@
 
 | 06/12/2026 | Smoke test de variações na Store API | Workflow `47733033766`: NSX parent 2558 → variação 2564 (P global) e Orbital parent 2480 → variação 2524 (P custom); add/update/remove; carrinho limpo | Aprovado; sem pedidos/pagamentos |
 | 06/12/2026 | CI headless após smoke test | Workflow `47733041329`: npm ci, audit, lint, testes, typecheck e build | Aprovado |
+
+| 06/12/2026 | Smoke test de frete | Workflow `47733444189`: cotações Store API em cinco CEPs, seleção Loggi Express em Curitiba 80010-000, `selected=true`, `total_shipping=1121`, cleanup concluído | Aprovado; origem de cada método ainda a identificar |
