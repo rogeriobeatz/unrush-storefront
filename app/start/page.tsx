@@ -38,13 +38,13 @@ async function getProductImage(productUrl: string): Promise<string | null> {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; UNRUSHStorefront/1.0)" },
       next: { revalidate: 1800 }
     });
-    if (!response.ok) return null;
+    if (!response.ok) { console.info("[UNRUSH product image] Nuvemshop response", response.status); return null; }
     const html = await response.text();
     const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
     for (const tag of tags) {
       if (!/(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["']/i.test(tag)) continue;
       const image = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
-      if (image?.startsWith("https://")) return image.replace(/&amp;/g, "&");
+      if (image?.startsWith("https://")) { console.info("[UNRUSH product image] Found", image); return image.replace(/&amp;/g, "&"); }
     }
   } catch {
     // Keep the product link available if the storefront blocks metadata requests.
