@@ -19,38 +19,18 @@ const WHATSAPP = "https://wa.me/5541996924232";
 const INSTAGRAM = "https://instagram.com/unrushco";
 const TIKTOK = "https://www.tiktok.com/@unrushco";
 
-type StartProduct = { name: string; url: string; tag: string };
+type StartProduct = { name: string; url: string; tag: string; image: string; price: string };
 
 const START_PRODUCTS: StartProduct[] = [
-  { name: "Camiseta Roda Orbital", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-roda-orbital-1q0mo/", tag: "01 / WHEEL CULTURE" },
-  { name: "Camiseta Peugeot Restomod", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-peugeot-restomod-ids3k/", tag: "02 / RESTOMOD" },
-  { name: "Camiseta Uno Turbo i.e.", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-uno-turbo-i-e-pressao-positiva-vd7w9/", tag: "03 / ROCKET POCKET" },
-  { name: "Camiseta Max Verstappen P17 > P1", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-max-verstappen-p17-p1-jrnk6/", tag: "04 / TRACK CULTURE" },
-  { name: "Camiseta Anti Twingo Club", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-anti-twingo-twingo-club-1yiti/", tag: "05 / STREET CULTURE" },
-  { name: "Camiseta Nissan Skyline", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-nissan-skyline-173m9/", tag: "06 / JDM ARCHIVE" },
-  { name: "Camiseta Chevette de Drift", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-chevette-de-drift-18as0/", tag: "07 / BRAZILIAN GARAGE" },
-  { name: "Camiseta Lewis 44 — Akira Inspired", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/", tag: "08 / FORMULA CULTURE" }
+  { name: "Camiseta Roda Orbital", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-roda-orbital-1q0mo/", tag: "01 / WHEEL CULTURE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-orbital-frente-95080490d7b3a8582e17965566301226-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Peugeot Restomod", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-peugeot-restomod-ids3k/", tag: "02 / RESTOMOD", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-peugeot-frente-c4dd805edebe530f1b17965565928620-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Uno Turbo i.e. // Rocket Pocket", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-uno-turbo-i-e-pressao-positiva-vd7w9/", tag: "03 / ROCKET POCKET", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-uno-verso-d0e5d83b737424268417965565562452-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Max Verstappen P17 > P1", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-max-verstappen-p17-p1-jrnk6/", tag: "04 / TRACK CULTURE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-max-costas-20cc3828978f564e0f17965563344357-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Anti Twingo Twingo Club", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-anti-twingo-twingo-club-1yiti/", tag: "05 / STREET CULTURE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-twingo-frente-d8c1dbf6390464ae5517965562393350-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Nissan Skyline", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-nissan-skyline-173m9/", tag: "06 / JDM ARCHIVE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-skyline-frente-c857d384d33b79c04817965562038037-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Chevette de Drift", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-chevette-de-drift-18as0/", tag: "07 / BRAZILIAN GARAGE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/chevette-frente-35d2a710b763069e6117965561743051-640-0.webp", price: "R$ 79,90" },
+  { name: "Camiseta Lewis 44 — Akira Inspired", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/", tag: "08 / FORMULA CULTURE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-lewis-frente-0acad1481cde75f49517965561396103-640-0.webp", price: "R$ 79,90" }
 ];
-
-async function getProductImage(productUrl: string): Promise<string | null> {
-  try {
-    const response = await fetch(productUrl, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; UNRUSHStorefront/1.0)" },
-      next: { revalidate: 1800 }
-    });
-    if (!response.ok) { console.info("[UNRUSH product image] Nuvemshop response", response.status); return null; }
-    const html = await response.text();
-    const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
-    for (const tag of tags) {
-      if (!/(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["']/i.test(tag)) continue;
-      const image = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
-      if (image?.startsWith("https://")) { console.info("[UNRUSH product image] Found", image); return image.replace(/&amp;/g, "&"); }
-    }
-  } catch {
-    // Keep the product link available if the storefront blocks metadata requests.
-  }
-  return null;
-}
 
 export default async function StartPage() {
   const productImages = await Promise.all(START_PRODUCTS.map((product) => getProductImage(product.url)));
@@ -95,16 +75,12 @@ export default async function StartPage() {
           <p>Peças que carregam referências, histórias e máquinas que fazem parte da cultura. O catálogo completo e a compra acontecem na nossa loja oficial.</p>
         </div>
         <div className="unr-start-products">
-          {START_PRODUCTS.map((product, i) => (
+          {START_PRODUCTS.map((product) => (
             <a className="unr-start-product" href={product.url} target="_blank" rel="noopener noreferrer" key={product.url}>
               <div className="unr-start-product-art">
-                {productImages[i] ? (
-                  <img className="unr-start-product-image" src={productImages[i]!} alt={product.name} loading={i < 4 ? "eager" : "lazy"} />
-                ) : (
-                  <div className="unr-start-product-fallback"><span>{product.tag}</span><strong>{String(i + 1).padStart(2, "0")}</strong><i>UNR / DROP 001</i></div>
-                )}
+                <img className="unr-start-product-image" src={product.image} alt={product.name} loading="lazy" decoding="async" />
               </div>
-              <div className="unr-start-product-info"><h3>{product.name}</h3><p>VER PRODUTO <span>COMPRAR ↗</span></p></div>
+              <div className="unr-start-product-info"><h3>{product.name}</h3><p>{product.price} <span>COMPRAR ↗</span></p></div>
             </a>
           ))}
         </div>
