@@ -1,9 +1,5 @@
-import HomePage from "@/components/home-page";
-import {getProducts} from "@/lib/woocommerce";
+import { redirect } from "next/navigation";
 
-export const revalidate = 60;
-
-export default async function Home() {
-  const products = await getProducts();
-  return <HomePage products={products}/>;
+export default function Home() {
+  redirect("/start");
 }
