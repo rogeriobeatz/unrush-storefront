@@ -19,7 +19,41 @@ const WHATSAPP = "https://wa.me/5541996924232";
 const INSTAGRAM = "https://instagram.com/unrushco";
 const TIKTOK = "https://www.tiktok.com/@unrushco";
 
-export default function StartPage() {
+type StartProduct = { name: string; url: string; tag: string };
+
+const START_PRODUCTS: StartProduct[] = [
+  { name: "Camiseta Roda Orbital", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-roda-orbital-1q0mo/", tag: "01 / WHEEL CULTURE" },
+  { name: "Camiseta Peugeot Restomod", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-peugeot-restomod-ids3k/", tag: "02 / RESTOMOD" },
+  { name: "Camiseta Uno Turbo i.e.", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-uno-turbo-i-e-pressao-positiva-vd7w9/", tag: "03 / ROCKET POCKET" },
+  { name: "Camiseta Max Verstappen P17 > P1", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-max-verstappen-p17-p1-jrnk6/", tag: "04 / TRACK CULTURE" },
+  { name: "Camiseta Anti Twingo Club", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-anti-twingo-twingo-club-1yiti/", tag: "05 / STREET CULTURE" },
+  { name: "Camiseta Nissan Skyline", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-nissan-skyline-173m9/", tag: "06 / JDM ARCHIVE" },
+  { name: "Camiseta Chevette de Drift", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-chevette-de-drift-18as0/", tag: "07 / BRAZILIAN GARAGE" },
+  { name: "Camiseta Lewis 44 — Akira Inspired", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/", tag: "08 / FORMULA CULTURE" }
+];
+
+async function getProductImage(productUrl: string): Promise<string | null> {
+  try {
+    const response = await fetch(productUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; UNRUSHStorefront/1.0)" },
+      next: { revalidate: 1800 }
+    });
+    if (!response.ok) return null;
+    const html = await response.text();
+    const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
+    for (const tag of tags) {
+      const property = tag.match(/(?:property|name)=[\\"'](?:og:image|twitter:image)[\\"']/i);
+      if (!property) continue;
+      const content = tag.match(/content=[\\"']([^\\"']+)[\\"']/i)?.[1];
+      if (content && /^https:\\/\\//i.test(content)) return content.replace(/&amp;/g, "&");
+    }
+  } catch {
+    // The link to the Nuvemshop product remains available if its image cannot be fetched.
+  }
+  return null;
+}
+
+export default async function StartPage() {\n  const productImages = await Promise.all(START_PRODUCTS.map((product) => getProductImage(product.url)));
   return (
     <main className="unr-start">
       <div className="unr-start-topline">
@@ -61,19 +95,16 @@ export default function StartPage() {
           <p>Peças que carregam referências, histórias e máquinas que fazem parte da cultura. O catálogo completo e a compra acontecem na nossa loja oficial.</p>
         </div>
         <div className="unr-start-products">
-          {[
-            ["Camiseta Roda Orbital","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-roda-orbital-1q0mo/","01 / WHEEL CULTURE"],
-            ["Camiseta Peugeot Restomod","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-peugeot-restomod-ids3k/","02 / RESTOMOD"],
-            ["Camiseta Uno Turbo i.e.","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-uno-turbo-i-e-pressao-positiva-vd7w9/","03 / ROCKET POCKET"],
-            ["Camiseta Max Verstappen P17 > P1","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-max-verstappen-p17-p1-jrnk6/","04 / TRACK CULTURE"],
-            ["Camiseta Anti Twingo Club","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-anti-twingo-twingo-club-1yiti/","05 / STREET CULTURE"],
-            ["Camiseta Nissan Skyline","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-nissan-skyline-173m9/","06 / JDM ARCHIVE"],
-            ["Camiseta Chevette de Drift","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-chevette-de-drift-18as0/","07 / BRAZILIAN GARAGE"],
-            ["Camiseta Lewis 44 — Akira Inspired","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/","08 / FORMULA CULTURE"]
-          ].map(([name,url,tag],i)=>(
-            <a className="unr-start-product" href={url} target="_blank" rel="noopener noreferrer" key={url}>
-              <div className="unr-start-product-art"><span>{tag}</span><strong>{String(i+1).padStart(2,"0")}</strong><i>UNR / DROP 001</i></div>
-              <div className="unr-start-product-info"><h3>{name}</h3><p>R$ 79,90 <span>VER PRODUTO ↗</span></p></div>
+          {START_PRODUCTS.map((product, i) => (
+            <a className="unr-start-product" href={product.url} target="_blank" rel="noopener noreferrer" key={product.url}>
+              <div className="unr-start-product-art">
+                {productImages[i] ? (
+                  <img className="unr-start-product-image" src={productImages[i]!} alt={product.name} loading={i < 4 ? "eager" : "lazy"} />
+                ) : (
+                  <div className="unr-start-product-fallback"><span>{product.tag}</span><strong>{String(i + 1).padStart(2, "0")}</strong><i>UNR / DROP 001</i></div>
+                )}
+              </div>
+              <div className="unr-start-product-info"><h3>{product.name}</h3><p>VER PRODUTO <span>COMPRAR ↗</span></p></div>
             </a>
           ))}
         </div>
