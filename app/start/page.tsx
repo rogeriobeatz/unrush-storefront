@@ -60,11 +60,25 @@ export default function StartPage() {
           <div><p className="unr-start-eyebrow">01 / THE COLLECTION</p><h2>DROP <em>001.</em></h2></div>
           <p>Peças que carregam referências, histórias e máquinas que fazem parte da cultura. O catálogo completo e a compra acontecem na nossa loja oficial.</p>
         </div>
-        <a className="unr-start-drop-card" href={SHOP} target="_blank" rel="noopener noreferrer">
-          <div className="unr-start-drop-art"><span>UNRUSH®</span><strong>GARAGE<br/><i>FILES.</i></strong><small>DROP 001 / 2026</small></div>
-          <div className="unr-start-drop-copy"><div><span>AVAILABLE NOW / OFFICIAL STORE</span><h3>ENCONTRE SUA PEÇA.</h3><p>Explore estampas, tamanhos e disponibilidade diretamente na loja UNRUSH.</p></div><b>IR PARA A LOJA <i>↗</i></b></div>
-        </a>
-        <p className="unr-start-note">Checkout, pagamentos, estoque e pedidos são processados pela loja oficial UNRUSH na Nuvemshop.</p>
+        <div className="unr-start-products">
+          {[
+            ["Camiseta Roda Orbital","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-roda-orbital-1q0mo/","01 / WHEEL CULTURE"],
+            ["Camiseta Peugeot Restomod","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-peugeot-restomod-ids3k/","02 / RESTOMOD"],
+            ["Camiseta Uno Turbo i.e.","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-uno-turbo-i-e-pressao-positiva-vd7w9/","03 / ROCKET POCKET"],
+            ["Camiseta Max Verstappen P17 > P1","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-max-verstappen-p17-p1-jrnk6/","04 / TRACK CULTURE"],
+            ["Camiseta Anti Twingo Club","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-anti-twingo-twingo-club-1yiti/","05 / STREET CULTURE"],
+            ["Camiseta Nissan Skyline","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-nissan-skyline-173m9/","06 / JDM ARCHIVE"],
+            ["Camiseta Chevette de Drift","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-chevette-de-drift-18as0/","07 / BRAZILIAN GARAGE"],
+            ["Camiseta Lewis 44 — Akira Inspired","https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/","08 / FORMULA CULTURE"]
+          ].map(([name,url,tag],i)=>(
+            <a className="unr-start-product" href={url} target="_blank" rel="noopener noreferrer" key={url}>
+              <div className="unr-start-product-art"><span>{tag}</span><strong>{String(i+1).padStart(2,"0")}</strong><i>UNR / DROP 001</i></div>
+              <div className="unr-start-product-info"><h3>{name}</h3><p>R$ 79,90 <span>VER PRODUTO ↗</span></p></div>
+            </a>
+          ))}
+        </div>
+        <div className="unr-start-drop-footer"><span>DROP 001 / GARAGE FILES</span><a href={SHOP} target="_blank" rel="noopener noreferrer">VER CATÁLOGO COMPLETO ↗</a></div>
+        <p className="unr-start-note">Produtos e preços consultados na loja oficial em 08/12/2026. Estoque, tamanhos e condições podem mudar; confirme na página do produto. Checkout e pedidos são processados pela Nuvemshop.</p>
       </section>
 
       <section className="unr-start-manifesto" id="manifesto">
