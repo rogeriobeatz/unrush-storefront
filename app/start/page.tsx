@@ -32,8 +32,7 @@ const START_PRODUCTS: StartProduct[] = [
   { name: "Camiseta Lewis 44 — Akira Inspired", url: "https://unrush.lojavirtualnuvem.com.br/produtos/camiseta-lewis-44-akira-inspired-x1oy5/", tag: "08 / FORMULA CULTURE", image: "https://dcdn-us.mitiendanube.com/stores/008/602/274/products/mkp-lewis-frente-0acad1481cde75f49517965561396103-640-0.webp", price: "R$ 79,90" }
 ];
 
-export default async function StartPage() {
-  const productImages = await Promise.all(START_PRODUCTS.map((product) => getProductImage(product.url)));
+export default function StartPage() {
   return (
     <main className="unr-start">
       <div className="unr-start-topline">
