@@ -52,7 +52,8 @@ async function getProductImage(productUrl: string): Promise<string | null> {
   return null;
 }
 
-export default async function StartPage() {\n  const productImages = await Promise.all(START_PRODUCTS.map((product) => getProductImage(product.url)));
+export default async function StartPage() {
+  const productImages = await Promise.all(START_PRODUCTS.map((product) => getProductImage(product.url)));
   return (
     <main className="unr-start">
       <div className="unr-start-topline">
