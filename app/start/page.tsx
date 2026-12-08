@@ -40,15 +40,14 @@ async function getProductImage(productUrl: string): Promise<string | null> {
     });
     if (!response.ok) return null;
     const html = await response.text();
-    const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
+    const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
     for (const tag of tags) {
-      const property = tag.match(/(?:property|name)=[\\"'](?:og:image|twitter:image)[\\"']/i);
-      if (!property) continue;
-      const content = tag.match(/content=[\\"']([^\\"']+)[\\"']/i)?.[1];
-      if (content && /^https:\\/\\//i.test(content)) return content.replace(/&amp;/g, "&");
+      if (!/(?:property|name)\s*=\s*["'](?:og:image|twitter:image)["']/i.test(tag)) continue;
+      const image = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (image?.startsWith("https://")) return image.replace(/&amp;/g, "&");
     }
   } catch {
-    // The link to the Nuvemshop product remains available if its image cannot be fetched.
+    // Keep the product link available if the storefront blocks metadata requests.
   }
   return null;
 }
